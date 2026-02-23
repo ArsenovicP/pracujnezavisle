@@ -1,0 +1,38 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pracujnezavisle
+      POSTGRES_PASSWORD: pracujnezavisle
+      POSTGRES_DB: pracujnezavisle
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - '5433:5432'  # 5433 to avoid conflict with other postgres instances
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    ports:
+      - '3001:3001'
+    environment:
+      DATABASE_URL: postgresql://pracujnezavisle:pracujnezavisle@postgres:5432/pracujnezavisle
+      NODE_ENV: production
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - '8080:80'
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

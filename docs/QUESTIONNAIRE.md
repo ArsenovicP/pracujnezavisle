@@ -12,21 +12,30 @@
 
 ## Legal Basis
 
-All questions map directly to §1 ods. 2 Zákonníka práce (Zákon č. 311/2001 Z.z.),
-as amended effective 2026, which defines závislá práca through 7 markers:
+Source: zakonypreludi.sk, verified 23.02.2026. See `docs/LEGAL_BASIS.md` for full citations.
 
-| Marker | Legal text (skrátene) | Maps to questions |
-|--------|----------------------|------------------|
-| **M1** | Osobné plnenie — prácu vykonáva osobne zamestnanec | Q1, Q7 |
-| **M2** | Pre zamestnávateľa, v jeho mene | Q1, Q9, Q10 |
-| **M3** | Podľa pokynov zamestnávateľa | Q5, Q7 |
-| **M4** | Vzťah nadriadenosti a podriadenosti | Q5, Q6, Q7 |
-| **M5** | V pracovnom čase určenom zamestnávateľom | Q2 |
-| **M6** | Na pracovisku zamestnávateľa | Q3 |
-| **M7** | Prostriedkami zamestnávateľa | Q4 |
+§1 ods. 2 Zákonníka práce (311/2001 Z.z., effective 01.01.2026) defines závislá práca
+through **5 statutory markers**:
 
-**2026 principle:** Substance over form. Inspectors examine the actual relationship,
-not the contract title. A "zmluva o dielo" does not automatically mean you are a contractor.
+| Marker | Statutory text | Maps to questions |
+|--------|----------------|------------------|
+| **M1** | Vzťah nadriadenosti a podriadenosti | Q5, Q6, Q9 |
+| **M2** | Osobne zamestnancom | Q7 |
+| **M3** | Pre zamestnávateľa | Q1, Q8, Q9, Q10 |
+| **M4** | Podľa pokynov zamestnávateľa | Q2, Q3, Q4, Q5, Q7 |
+| **M5** | V jeho mene | Q6 |
+
+**⚠️ Working time, workplace and equipment are NOT in the statutory definition.**
+They are used by inspectors as **evidence of M1 and M4** (subordination + instructions).
+Questions Q2 (time), Q3 (place), Q4 (equipment) capture these practical indicators.
+
+**§1 ods. 3 ZP explicitly states:** závislá práca cannot exist under a zmluva o dielo
+or mandátna zmluva — regardless of what those contracts say. Substance over form.
+
+**Penalties (§19 Zákon 125/2006 o inšpekcii práce):**
+- Employer: **€4,000 – €200,000** per violation; min. €8,000 if 2+ workers involved
+- Worker: up to **€331** (priestupok under §7 Zákon 82/2005)
+- Plus: retroactive taxes + social/health insurance contributions + interest (§7a)
 
 ---
 
@@ -42,7 +51,7 @@ They are not required — the single text field accepts any free-form answer.
 ---
 
 ### Otázka 1 — Počet klientov
-*Legal marker: M2, M4*
+*Legal markers: M3 (pre zamestnávateľa), M1 (nadriadenosť)*
 
 **Vaša odpoveď: Iba jedného — výlučne pre neho pracujem** (HIGH)
 > Na čo sa zamerať:
