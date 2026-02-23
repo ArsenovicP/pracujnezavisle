@@ -1,0 +1,68 @@
+# Production compose — used by CI deploy job via Docker socket.
+# Joins the homelab 'frontend' network so Caddy can reach the frontend container.
+# Backend is on internal network only (not exposed to Caddy directly — nginx proxies /api).
+# Named volumes persist data across deploys.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pracujnezavisle-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pracujnezavisle
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pracujnezavisle_prod}
+      POSTGRES_DB: pracujnezavisle
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pracujnezavisle"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: ghcr.io/arsenovicp/pracujnezavisle/backend:latest
+    container_name: pracujnezavisle-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DATABASE_URL: postgresql://pracujnezavisle:${POSTGRES_PASSWORD:-pracujnezavisle_prod}@pracujnezavisle-db:5432/pracujnezavisle
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+      STRIPE_PRICE_ASSESSMENT: ${STRIPE_PRICE_ASSESSMENT}
+      STRIPE_PRICE_BUNDLE: ${STRIPE_PRICE_BUNDLE}
+      STRIPE_PRICE_CONTRACT_ADDON: ${STRIPE_PRICE_CONTRACT_ADDON}
+      RESEND_API_KEY: ${RESEND_API_KEY}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-noreply@pracujnezavisle.sk}
+      BASE_URL: ${BASE_URL:-https://pracujnezavisle.sk}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - frontend   # Caddy routes /api/* directly to this container
+      - internal
+
+  frontend:
+    image: ghcr.io/arsenovicp/pracujnezavisle/frontend:latest
+    container_name: pracujnezavisle-frontend
+    restart: unless-stopped
+    networks:
+      - frontend
+      - internal
+
+networks:
+  # Homelab's shared frontend network — Caddy is already on this
+  frontend:
+    external: true
+    name: frontend
+  # Internal network for frontend nginx ↔ backend ↔ postgres
+  internal:
+    name: pracujnezavisle_internal
+
+volumes:
+  postgres_data:
+    name: pracujnezavisle_postgres_data

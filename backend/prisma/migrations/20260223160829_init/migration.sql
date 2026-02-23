@@ -1,0 +1,56 @@
+-- CreateEnum
+CREATE TYPE "RiskLevel" AS ENUM ('NIZKE', 'STREDNE', 'VYSOKE');
+
+-- CreateEnum
+CREATE TYPE "PaymentStatus" AS ENUM ('PENDING', 'PAID', 'EXPIRED');
+
+-- CreateEnum
+CREATE TYPE "Product" AS ENUM ('ASSESSMENT', 'BUNDLE', 'CONTRACT_ADDON');
+
+-- CreateTable
+CREATE TABLE "Assessment" (
+    "id" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    "step1Answers" JSONB,
+    "preliminaryScore" INTEGER,
+    "preliminaryRisk" "RiskLevel",
+    "highAnswerCount" INTEGER,
+    "contextTexts" JSONB,
+    "paymentStatus" "PaymentStatus" NOT NULL DEFAULT 'PENDING',
+    "stripeSessionId" TEXT,
+    "stripePaymentId" TEXT,
+    "product" "Product",
+    "reportToken" TEXT,
+    "reportContent" TEXT,
+    "reportGeneratedAt" TIMESTAMP(3),
+    "email" TEXT,
+    "emailSent" BOOLEAN NOT NULL DEFAULT false,
+    "expiresAt" TIMESTAMP(3),
+    "sourceUtm" TEXT,
+    "userAgent" TEXT,
+    "ipHash" TEXT,
+
+    CONSTRAINT "Assessment_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "AnalyticsEvent" (
+    "id" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "sessionId" TEXT,
+    "event" TEXT NOT NULL,
+    "metadata" JSONB,
+    "assessmentId" TEXT,
+
+    CONSTRAINT "AnalyticsEvent_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Assessment_stripeSessionId_key" ON "Assessment"("stripeSessionId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Assessment_reportToken_key" ON "Assessment"("reportToken");
+
+-- AddForeignKey
+ALTER TABLE "AnalyticsEvent" ADD CONSTRAINT "AnalyticsEvent_assessmentId_fkey" FOREIGN KEY ("assessmentId") REFERENCES "Assessment"("id") ON DELETE SET NULL ON UPDATE CASCADE;

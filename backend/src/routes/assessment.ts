@@ -127,7 +127,7 @@ assessmentRouter.post('/context', async (req: Request, res: Response) => {
 // GET /api/assessment/:sessionId/score — retrieve preliminary score
 assessmentRouter.get('/:sessionId/score', async (req: Request, res: Response) => {
   try {
-    const { sessionId } = req.params;
+    const sessionId = req.params.sessionId as string;
     const assessment = await prisma.assessment.findUnique({
       where: { id: sessionId },
       select: {

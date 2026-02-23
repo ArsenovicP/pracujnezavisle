@@ -7,7 +7,7 @@ export const reportRouter = Router();
 // GET /api/report/:token — fetch paid report
 reportRouter.get('/:token', async (req: Request, res: Response) => {
   try {
-    const { token } = req.params;
+    const token = req.params.token as string;
 
     const assessment = await prisma.assessment.findUnique({
       where: { reportToken: token },
@@ -60,7 +60,7 @@ reportRouter.get('/:token', async (req: Request, res: Response) => {
 // POST /api/report/:token/email — send report to email
 reportRouter.post('/:token/email', async (req: Request, res: Response) => {
   try {
-    const { token } = req.params;
+    const token = req.params.token as string;
     const { email } = req.body;
 
     if (!email || typeof email !== 'string' || !email.includes('@')) {

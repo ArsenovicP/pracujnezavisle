@@ -6,7 +6,7 @@ import { trackEvent } from '../services/analytics';
 
 export const checkoutRouter = Router();
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2025-01-27.acacia' });
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2025-02-24.acacia' });
 
 // Prices — create these in Stripe dashboard and paste IDs here
 // For dev: create 3 test products in Stripe dashboard
@@ -47,7 +47,7 @@ checkoutRouter.post('/', async (req: Request, res: Response) => {
     if (assessment.paymentStatus === 'PAID') return res.status(409).json({ error: 'Already paid' });
 
     // Don't allow CONTRACT_ADDON unless they have a paid assessment
-    if (product === 'CONTRACT_ADDON' && assessment.paymentStatus !== 'PAID') {
+    if (product === 'CONTRACT_ADDON' && (assessment.paymentStatus as string) !== 'PAID') {
       return res.status(400).json({ error: 'Purchase assessment first' });
     }
 
