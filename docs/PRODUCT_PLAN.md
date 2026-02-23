@@ -1,5 +1,12 @@
 # Product Plan — PracujNezávisle.sk
 
+> **Status:** ✅ Planning complete — `v0.1.0-planning` tag
+> **Research:** ✅ Legal research complete — see [`RESEARCH.md`](./RESEARCH.md) and [`LEGAL_BASIS.md`](./LEGAL_BASIS.md)
+> **Scaffold:** ✅ Backend + Frontend scaffolded — ready for feature development
+> **Next:** Fill `.env`, install deps, run `prisma migrate dev`, start building
+
+---
+
 ## Vision
 
 A self-service tool that tells Slovak IT contractors and freelancers:

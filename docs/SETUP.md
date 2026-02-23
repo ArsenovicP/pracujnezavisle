@@ -1,113 +1,165 @@
-# Setup Checklist — Before We Start Building
+# Setup Checklist — PracujNezávisle.sk
 
-Items marked **[YOU]** need to be done by you. Items marked **[ME]** I'll handle once you have the above.
+> **Last updated:** 23.02.2026
+> Planning phase complete. This checklist tracks what's needed to move into active development and launch.
 
----
-
-## 1. Domain [YOU]
-
-Register `pracujnezavisle.sk` through a Slovak registrar:
-- Websupport.sk → [websupport.sk/domeny](https://www.websupport.sk/domeny)
-- Cost: ~€8–12/year
-
-Point DNS to your server IP once registered.
+Items marked **✅** are done. Items marked **[YOU]** need your action.
 
 ---
 
-## 2. Git Repository [YOU]
+## Phase 1 — Foundation (COMPLETE ✅)
 
-Create a new repo called `pracujnezavisle` on ghcr.io:
-1. Log in to ghcr.io
-2. Click `+` → New Repository
-3. Name: `pracujnezavisle`
-4. Description: `PracujNezavisle.sk — Slovak freelance dependency risk checker`
-5. Visibility: Private (or public, your choice)
-6. Do NOT initialize with README (we'll push our own)
-7. After creating: go to Settings → Collaborators → add `openclaw-bot` with Write access
-
-Then tell me the repo URL and I'll push everything immediately.
-
----
-
-## 3. Stripe Account [YOU]
-
-1. Go to [stripe.com](https://stripe.com) and sign up
-2. Use your business details (Slovak s.r.o. or živnostník)
-3. Complete the identity verification (takes 1–3 days for full activation)
-4. Go to **Developers → API Keys**
-5. Copy your keys:
-   - `Publishable key` (starts with `pk_test_...`)
-   - `Secret key` (starts with `sk_test_...`)
-6. We'll use test keys during development, switch to live keys at launch
-
-**Important:** Also create the products in Stripe:
-- Go to Products → Add product
-- Create 3 products:
-  1. "AI Akčný plán" — one-time price €9.99
-  2. "Kontrola zmluvy" — one-time price €14.99
-  3. "Bundle (plán + zmluva)" — one-time price €19.99
-- Copy the Price IDs (start with `price_...`) for each
+| Item | Status | Notes |
+|------|--------|-------|
+| Gitea repo created | ✅ | `arsenovic/pracujnezavisle` on ghcr.io |
+| `openclaw-bot` access | ✅ | Write access confirmed, push working |
+| Legal research complete | ✅ | ZP §1,§9,§11,§13,§43,§47 + Zákon 82/2005 + 125/2006 |
+| Questionnaire design | ✅ | 10 questions mapped to specific §§ |
+| Claude prompt written | ✅ | Full statutory text embedded in system prompt |
+| Planning docs | ✅ | README, PRODUCT_PLAN, FEATURES, USER_FLOWS, ARCHITECTURE, HOSTING, QUESTIONNAIRE, RESEARCH, LEGAL_BASIS |
+| Backend scaffolded | ✅ | Express + Prisma, routes and services |
+| Frontend scaffolded | ✅ | Vue 3 + Vite + TailwindCSS, all pages and components |
+| DB schema | ✅ | Assessment + AnalyticsEvent models |
+| Stripe keys in `.env` | ✅ | Test keys present |
+| `.env.example` committed | ✅ | All variables documented |
+| docker-compose.yml | ✅ | Postgres + backend + frontend |
+| Git tag `v0.1.0-planning` | ✅ | Planning phase complete |
 
 ---
 
-## 4. Anthropic API Key [YOU]
+## Phase 2 — Active Development [YOU + ME]
+
+### Immediate blocking items
+
+#### 2.1 Anthropic API Key [YOU — BLOCKING]
+
+Needed before report generation can be tested.
 
 1. Go to [console.anthropic.com](https://console.anthropic.com)
-2. Sign up / log in
-3. Go to **Billing** → add a payment method
-4. Add some credits (€20–50 is plenty to start; cost per report is ~€0.05–0.15)
-5. Go to **API Keys** → Create Key
-6. Copy the key (starts with `sk-ant-...`)
+2. Log in or sign up
+3. Go to **Billing** → add payment method + credits (€20–50 to start)
+4. Go to **API Keys** → Create Key
+5. Paste into `.env`:
+   ```
+   ANTHROPIC_API_KEY=sk-ant-...
+   ```
+
+Estimated cost per report: €0.05–0.20 (Claude Opus, ~5k input + 2k output tokens)
 
 ---
 
-## 5. Resend (Email) [YOU]
+#### 2.2 Stripe Products — create 3 price objects [YOU — BLOCKING]
+
+Stripe secret key is already in `.env`. You need to create the products:
+
+1. Go to [dashboard.stripe.com/test/products](https://dashboard.stripe.com/test/products)
+2. Create 3 products (one-time prices):
+
+| Product | Description | Price |
+|---------|-------------|-------|
+| AI Akčný plán | Kompletná analýza švarcsystém rizika + obranná stratégia | €9.99 |
+| Bundle — Analýza + Zmluva | Kompletná analýza + kontrola zmluvy | €19.99 |
+| Kontrola zmluvy (add-on) | Kontrola existujúcej zmluvy s klientom | €14.99 |
+
+3. For each, copy the **Price ID** (`price_...`) and fill into `.env`:
+   ```
+   STRIPE_PRICE_ASSESSMENT=price_...
+   STRIPE_PRICE_BUNDLE=price_...
+   STRIPE_PRICE_CONTRACT_ADDON=price_...
+   ```
+
+---
+
+#### 2.3 Stripe Webhook Secret [YOU/ME — BLOCKING for payments]
+
+**Dev (local):**
+```bash
+stripe listen --forward-to localhost:3001/api/webhook/stripe
+# Copy the whsec_... secret it prints
+```
+
+**Production (later):**
+Register webhook in Stripe Dashboard → Developers → Webhooks:
+- URL: `https://pracujnezavisle.sk/api/webhook/stripe`
+- Events: `checkout.session.completed`
+
+Paste into `.env`:
+```
+STRIPE_WEBHOOK_SECRET=whsec_...
+```
+
+---
+
+#### 2.4 Resend API Key [YOU — needed for email delivery]
 
 1. Go to [resend.com](https://resend.com) and sign up (free)
-2. Add your domain `pracujnezavisle.sk` for email sending
-3. Follow DNS verification steps (they'll show you TXT records to add)
-4. Create an API key
-5. Copy the key (starts with `re_...`)
+2. Add domain `pracujnezavisle.sk` for email sending (DNS TXT verification)
+3. Create API key → paste into `.env`:
+   ```
+   RESEND_API_KEY=re_...
+   ```
 
-You'll send emails from something like `hello@pracujnezavisle.sk` or `noreply@pracujnezavisle.sk`
-
----
-
-## 6. Gitea CI Runner Access [ME + YOU]
-
-The CI/CD will use the same GitHub Actions runner as Účtomat. I'll set up the workflow.
-You'll need to add repository secrets in Gitea:
-- `STRIPE_SECRET_KEY`
-- `STRIPE_WEBHOOK_SECRET` (we'll get this when setting up webhook)
-- `ANTHROPIC_API_KEY`
-- `RESEND_API_KEY`
-- `REGISTRY_USERNAME` + `REGISTRY_PASSWORD` (same as uctomat)
-- `POSTGRES_PASSWORD` (same as uctomat, we'll use a separate DB)
+Used to email the report link after payment.
 
 ---
 
-## What I'll Do Once Repo Is Created
+### Development steps (in order)
 
-1. Push all planning documents (these files)
-2. Scaffold the frontend (Vue 3 + Vite + TailwindCSS)
-3. Scaffold the backend (Express + Prisma)
-4. Implement questionnaire + scoring logic
-5. Wire up Stripe checkout
-6. Implement Claude report generation
-7. Set up email delivery
-8. CI/CD pipeline (same pattern as Účtomat)
-9. Docker compose for production
+```bash
+# 1. Install backend deps
+cd backend && npm install
+
+# 2. Generate Prisma client
+npx prisma generate
+
+# 3. Run DB migrations
+npx prisma migrate dev --name init
+
+# 4. Start dev backend
+npm run dev
+# → http://localhost:3001
+
+# 5. Install and start frontend
+cd ../frontend && npm install && npm run dev
+# → http://localhost:5173
+
+# 6. Run Stripe webhook listener (separate terminal)
+stripe listen --forward-to localhost:3001/api/webhook/stripe
+```
 
 ---
 
-## Summary: Your To-Do List
+## Phase 3 — Pre-launch [YOU]
 
-| Task | Time needed | Notes |
-|------|-------------|-------|
-| Register pracujnezavisle.sk | 10 min | ~€10/year |
-| Create Gitea repo + add bot access | 5 min | |
-| Sign up for Stripe + create products | 15–30 min | Identity verification may take 1–3 days |
-| Get Anthropic API key | 10 min | Add €20 credits to start |
-| Set up Resend + verify domain | 15 min | Free tier is fine |
+| Item | Status | Notes |
+|------|--------|-------|
+| Register `pracujnezavisle.sk` | ⬜ | Websupport.sk or your registrar, ~€10/year |
+| DNS pointing to homelab | ⬜ | After domain registered |
+| Caddy vhost configured | ⬜ | New vhost: `pracujnezavisle.sk` → docker container |
+| GitHub Actions CI/CD pipeline | ⬜ | `/.GitHub Actions/workflows/ci.yml` — mirror uctomat pattern |
+| Swap Stripe test → live keys | ⬜ | After Stripe identity verification complete |
+| GDPR / legal text pages | ⬜ | Ochrana osobných údajov, Podmienky používania |
+| Cookie/analytics notice | ⬜ | Only server-side analytics used — minimal GDPR exposure |
+| Verify disclaimer wording | ⬜ | With advokát or daňový poradca friend |
 
-**Total: ~1 hour on your end, then I can start building immediately.**
+---
+
+## Domain Registration
+
+Register `pracujnezavisle.sk` through a Slovak registrar:
+- [websupport.sk](https://www.websupport.sk/domeny) — most popular, easy DNS management
+- [webglobe.sk](https://www.webglobe.sk) — alternative
+- Cost: ~€8–12/year
+
+---
+
+## Summary: Your To-Do List (in priority order)
+
+| # | Task | Time | Blocking? |
+|---|------|------|-----------|
+| 1 | Paste Anthropic API key into `.env` | 10 min | ✋ Blocks reports |
+| 2 | Create 3 Stripe products, paste price IDs | 15 min | ✋ Blocks payments |
+| 3 | Run `stripe listen`, paste webhook secret | 5 min | ✋ Blocks payment flow |
+| 4 | Run `npm install` + `prisma migrate dev` | 5 min | ✋ Blocks local dev |
+| 5 | Resend API key | 15 min | Needed for email |
+| 6 | Register pracujnezavisle.sk | 10 min | Needed for production |
