@@ -1,6 +1,6 @@
 # User Flows — PracujNezávisle.sk
 
-All diagrams use [Mermaid](https://mermaid.js.org/) syntax (renders natively in Gitea/GitHub).
+All diagrams use [Mermaid](https://mermaid.js.org/) syntax.
 
 ---
 
@@ -8,141 +8,82 @@ All diagrams use [Mermaid](https://mermaid.js.org/) syntax (renders natively in 
 
 ```mermaid
 flowchart TD
-    A([Visitor lands on pracujnezavisle.sk]) --> B[Landing page\nExplains švarcsystém risk]
-    B --> C[CTA: Zisti svoje riziko zadarmo]
-    C --> D[Basic questionnaire\n10 multiple-choice, no text fields\nno login required]
-    D --> E{Rule-based\nscoring}
+    A([Visitor lands on pracujnezavisle.sk]) --> B[Landing page]
+    B --> C[CTA: Odpovedzte na otázky — zadarmo]
+    C --> D[Questionnaire\n10 questions\nMultiple choice + optional text per question\nNo login, no payment]
 
-    E -->|Nízke riziko| F[Free: basic summary\nYou are safe — here is why\n+ which factors you passed]
-    E -->|Stredné riziko| G[Free: risk badge + triggered factors\nNo detail, no advice]
-    E -->|Vysoké riziko| H[Free: risk badge + triggered factors\nNo detail, no advice]
+    D --> E[All questions answered\nSession stored]
+    E --> F[Pricing screen\nYour answers are ready — get your analysis]
 
-    F --> I[Upsell: Get AI Deep Assessment anyway\nor Contract Review]
-    G --> J[Paywall:\nGet your AI Deep Assessment — €14.99\nor Bundle with contract review — €24.99]
-    H --> J
+    F --> G{User chooses}
+    G -->|Len hodnotenie — €9.99| H[Stripe Checkout\n€9.99 one-time]
+    G -->|Hodnotenie + Kontrola zmluvy — €19.99| I[Stripe Checkout\n€19.99 one-time]
 
-    J --> K[Stripe Checkout]
-    K -->|Success| L[Enhanced questionnaire unlocked\nSame 10 questions PRE-FILLED\n+ text context field on each\n+ final general context field]
-    K -->|Failed| M[Retry]
+    H -->|Payment success| J[AI generates assessment\nClaude reads all answers + context]
+    I -->|Payment success| J
 
-    L --> N[User adds context text\nsubmits enhanced form]
-    N --> O[Claude AI analysis\nreads all answers + all text\n~20-30 seconds]
-    O --> P[Full personalized report\nshown on screen + emailed]
+    J --> K[Assessment report shown + emailed]
+    K --> L[Legal disclaimer shown prominently]
 
-    P --> Q[CTA: Add contract review — €14.99]
-    Q -->|User accepts| R[Upload zmluva PDF/DOCX]
-    R --> S[Stripe €14.99]
-    S -->|Success| T[Claude reviews contract\nmarked-up report + rewording]
-    T --> U[Contract report shown + emailed]
+    L --> M{Paid for bundle?}
+    M -->|Yes — already paid| N[Upload zmluva\nPDF or DOCX]
+    M -->|No — assessment only| O[Nudge:\nToto hodnotenie nezaručuje bezpečnosť.\nNahrajte vašu zmluvu pre vyššiu istotu.\n€14.99 — Kontrola zmluvy]
 
-    U --> V[Upsell: Účtomat Platform]
-    P --> V
+    O -->|User uploads| P[Stripe Checkout\n€14.99]
+    P -->|Success| N
+
+    N --> Q[AI reviews contract\nMarked-up report]
+    Q --> R[Contract report shown + emailed]
+    R --> S[Legal disclaimer shown again]
+    S --> T[Upsell: Účtomat — fakturácia a dane]
 ```
 
 ---
 
-## 2. Questionnaire Flow
+## 2. Questionnaire Flow (Detail)
 
 ```mermaid
 flowchart TD
-    Start([Start questionnaire]) --> Q1
+    Start([User clicks CTA on landing page]) --> Intro[Brief intro screen\nČo budeme hodnotiť a prečo\n30 seconds to read]
 
-    Q1[Q1: Koľko klientov/odberateľov\nmáte v súčasnosti?]
-    Q1 -->|Iba jedného| Q1_H[HIGH risk flag]
-    Q1 -->|Dvoch až troch| Q1_M[MEDIUM]
-    Q1 -->|Viac ako troch| Q1_L[LOW]
+    Intro --> Q1[Question 1 of 10\nMultiple choice — 3 options\nOptional text: Opíšte vašu situáciu bližšie...]
 
-    Q1_H & Q1_M & Q1_L --> Q2
+    Q1 --> Q2 --> Q3 --> Q4 --> Q5
+    Q5 --> Q6 --> Q7 --> Q8 --> Q9 --> Q10
 
-    Q2[Q2: Kto určuje váš\npracovný čas a rozvrh?]
-    Q2 -->|Klient určuje presné hodiny| Q2_H[HIGH risk flag]
-    Q2 -->|Dohodou, ale fixné dni| Q2_M[MEDIUM]
-    Q2 -->|Ja sám, podľa výsledku| Q2_L[LOW]
+    Q10 --> Final[Final context field\nJe niečo ďalšie, čo by sme mali vedieť?\n1500 chars optional]
 
-    Q2_H & Q2_M & Q2_L --> Q3
+    Final --> Summary[Summary screen\nYour answers: 10 answered\nX with additional context\nReady for analysis]
 
-    Q3[Q3: Kde vykonávate prácu?]
-    Q3 -->|Vždy v kancelárii klienta| Q3_H[HIGH risk flag]
-    Q3 -->|Čiastočne u klienta| Q3_M[MEDIUM]
-    Q3 -->|Výlučne z domu / vlastné priestory| Q3_L[LOW]
-
-    Q3_H & Q3_M & Q3_L --> Q4
-
-    Q4[Q4: Čie zariadenia/nástroje používate?]
-    Q4 -->|Výlučne zariadenia klienta| Q4_H[HIGH risk flag]
-    Q4 -->|Mix klient + vlastné| Q4_M[MEDIUM]
-    Q4 -->|Výlučne vlastné| Q4_L[LOW]
-
-    Q4_H & Q4_M & Q4_L --> Q5
-
-    Q5[Q5: Kto riadi spôsob\nvykonávania práce?]
-    Q5 -->|Klient krok za krokom| Q5_H[HIGH risk flag]
-    Q5 -->|Klient určuje rámec, ja postup| Q5_M[MEDIUM]
-    Q5 -->|Iba výsledok, postup si určujem sám| Q5_L[LOW]
-
-    Q5_H & Q5_M & Q5_L --> Q6
-
-    Q6[Q6: Ste uvedený v org. štruktúre\nalebo email direktóri klienta?]
-    Q6 -->|Áno| Q6_H[HIGH risk flag]
-    Q6 -->|Čiastočne / neformálne| Q6_M[MEDIUM]
-    Q6 -->|Nie| Q6_L[LOW]
-
-    Q6_H & Q6_M & Q6_L --> Q7
-
-    Q7[Q7: Môžete odmietnuť\nkonkrétnu úlohu/zadanie?]
-    Q7 -->|Nie, musím splniť každú úlohu| Q7_H[HIGH risk flag]
-    Q7 -->|Málokedy, prakticky nie| Q7_M[MEDIUM]
-    Q7 -->|Áno, bez sankcií| Q7_L[LOW]
-
-    Q7_H & Q7_M & Q7_L --> Q8
-
-    Q8[Q8: Ako dostávate zaplatené?]
-    Q8 -->|Pevná mesačná suma ako plat| Q8_H[HIGH risk flag]
-    Q8 -->|Mesačne, ale podľa skutočnej práce| Q8_M[MEDIUM]
-    Q8 -->|Projektovo / nepravidelne| Q8_L[LOW]
-
-    Q8_H & Q8_M & Q8_L --> Q9
-
-    Q9[Q9: Ako dlho pracujete\npre tohto klienta?]
-    Q9 -->|Viac ako 2 roky, exkluzívne| Q9_H[HIGH risk flag]
-    Q9 -->|1–2 roky| Q9_M[MEDIUM]
-    Q9 -->|Menej ako rok alebo viacero klientov| Q9_L[LOW]
-
-    Q9_H & Q9_M & Q9_L --> Q10
-
-    Q10[Q10: Nesie vaše podnikanie\nvlastné náklady a riziká?]
-    Q10 -->|Nie, nemám vlastné náklady| Q10_H[HIGH risk flag]
-    Q10 -->|Minimálne vlastné náklady| Q10_M[MEDIUM]
-    Q10 -->|Áno, vlastné vybavenie, kancelária, poistenie| Q10_L[LOW]
-
-    Q10_H & Q10_M & Q10_L --> Score([Calculate final score])
+    Summary --> Pricing[Pricing screen]
 ```
 
 ---
 
-## 3. Risk Scoring Logic
+## 3. Analytics Events
 
 ```mermaid
-flowchart TD
-    Input([Questionnaire answers]) --> Count[Count HIGH / MEDIUM / LOW flags]
-
-    Count --> Calc{Scoring logic}
-
-    Calc --> |3+ HIGH flags\nOR\n6+ total weighted points| Vysoke[🔴 VYSOKÉ RIZIKO\nScore: 7–10]
-    Calc --> |1–2 HIGH flags\nOR\n3–5 weighted points| Stredne[🟡 STREDNÉ RIZIKO\nScore: 4–6]
-    Calc --> |0 HIGH flags\n0–2 weighted points| Nizke[🟢 NÍZKE RIZIKO\nScore: 0–3]
-
-    Vysoke --> FreePartial[Show: which factors triggered\nHide: how to fix them]
-    Stredne --> FreePartial
-    Nizke --> FreeFull[Show: full report\nYou are safe + why]
-
-    FreePartial --> Paywall[€9.99 CTA]
-    FreeFull --> NewsletterCTA[Email capture + upsell]
+flowchart LR
+    E1[page_view: landing] --> E2[cta_click: start_questionnaire]
+    E2 --> E3[questionnaire_started]
+    E3 --> E4[question_answered x10]
+    E4 --> E5[context_added — how many added text]
+    E5 --> E6[questionnaire_completed]
+    E6 --> E7[pricing_screen_viewed]
+    E7 --> E8a[checkout_initiated: assessment]
+    E7 --> E8b[checkout_initiated: bundle]
+    E8a --> E9a[payment_success: assessment]
+    E8b --> E9b[payment_success: bundle]
+    E9a --> E10[report_viewed]
+    E9a --> E11[contract_upsell_shown]
+    E11 --> E12[checkout_initiated: contract]
+    E12 --> E13[payment_success: contract]
+    E10 --> E14[report_downloaded_pdf]
 ```
 
 ---
 
-## 4. Payment & Report Delivery Flow
+## 4. Payment & Report Generation
 
 ```mermaid
 sequenceDiagram
@@ -151,27 +92,28 @@ sequenceDiagram
     participant Backend
     participant Stripe
     participant Claude
-    participant Email
+    participant Resend
 
-    User->>Frontend: Clicks "Kúpiť plán za €9.99"
-    Frontend->>Backend: POST /api/checkout {answers, product: "plan"}
-    Backend->>Stripe: Create checkout session
-    Stripe-->>Backend: Session URL
+    User->>Frontend: Clicks checkout on pricing screen
+    Frontend->>Backend: POST /api/checkout\n{sessionId, product}
+    Backend->>Stripe: Create Checkout Session\n(with sessionId in metadata)
+    Stripe-->>Backend: checkoutUrl
     Backend-->>Frontend: {checkoutUrl}
-    Frontend->>Stripe: Redirect to Stripe Checkout
+    Frontend->>Stripe: Redirect to Stripe hosted page
 
-    User->>Stripe: Enters card, pays
+    User->>Stripe: Pays
     Stripe->>Backend: Webhook: checkout.session.completed
-    Backend->>Backend: Store answers + payment record
-    Backend->>Claude: Generate personalized report
-    Claude-->>Backend: Report content (Markdown)
-    Backend->>Email: Send report to user's email
-    Backend->>Backend: Store report with access token
+    Backend->>Backend: Mark report as PAID
+    Backend->>Claude: Generate report\n(all answers + context texts)
+    Claude-->>Backend: Report markdown ~3000 tokens
+    Backend->>Backend: Store report, generate access token
+    Backend->>Resend: Send email with report + PDF
+    Backend->>Stripe: success_url redirect
 
-    Stripe->>Frontend: Redirect to success URL + session_id
-    Frontend->>Backend: GET /api/report/{session_id}
+    Stripe->>Frontend: Redirect to /success?session={id}
+    Frontend->>Backend: GET /api/report/{sessionId}
     Backend-->>Frontend: Report content
-    Frontend->>User: Display full report
+    Frontend->>User: Show report + disclaimer
 ```
 
 ---
@@ -180,27 +122,26 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    A([User completes action plan]) --> B[CTA: Nechajte nás skontrolovať vašu zmluvu\n€14.99 alebo bundle €19.99]
-    B --> C{Has action plan?}
-    C -->|Yes — existing session| D[Upload zmluva\nPDF or DOCX, max 10MB]
-    C -->|No — direct entry| E[Brief intake form\n3 questions about situation]
-    E --> D
+    A([User has completed assessment]) --> B{Paid for bundle?}
 
-    D --> F[File validation\nformat + size + virus scan]
-    F -->|Invalid| G[Error: unsupported format]
-    F -->|Valid| H[Stripe Checkout — €14.99]
+    B -->|Yes| C[Upload zmluva screen\nPDF or DOCX max 10MB]
+    B -->|No — assessment only| D[Nudge card after report:\nToto hodnotenie nezaručuje bezpečnosť.\nPre vyššiu istotu nahrajte svoju zmluvu.\n€14.99]
 
-    H -->|Payment success| I[Extract text from PDF/DOCX]
-    I --> J[Claude reviews contract\nagainst závislá práca criteria]
-    J --> K[Generate marked-up report\nSection by section analysis]
+    D -->|Clicks yes| C
+    C --> E[File selected]
+    E --> F{Bundle already paid?}
+    F -->|Yes| G[Upload + process immediately]
+    F -->|No| H[Stripe €14.99]
+    H --> G
 
-    K --> L{Risk level\nin contract}
-    L -->|Low risk| M[Report: Contract is well-structured\nMinor suggestions only]
-    L -->|Medium risk| N[Report: X clauses need updating\nSpecific rewording suggestions]
-    L -->|High risk| O[Report: Urgent — X clauses strongly\nindicative of závislá práca]
-
-    M & N & O --> P[Report delivered\non screen + email]
-    P --> Q[CTA: Upsell Účtomat\nInvoicing + tax tools]
+    G --> I[Extract text from PDF/DOCX]
+    I --> J{Text extracted OK?}
+    J -->|No — scanned PDF| K[Error: Nahrajte textové PDF alebo DOCX]
+    J -->|Yes| L[Claude reviews contract]
+    L --> M[Contract report generated]
+    M --> N[Show report + email]
+    N --> O[Legal disclaimer]
+    O --> P[Upsell: Účtomat]
 ```
 
 ---
@@ -209,36 +150,41 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    Hero["🔴 HERO SECTION
-    'Je vaša živnosť/s.r.o. v ohrození?'
-    Štát rozbieha masívne kontroly švarcsystému.
-    Zisti svoje riziko za 2 minúty — zadarmo.
-    [CTA: Skontrolovať teraz]"]
+    Hero["🔴 HERO
+    Je vaša živnosť alebo s.r.o. v ohrození?
+    Štát spúšťa masívne kontroly švarcsystému v IT sektore.
+    Zistite svoje riziko a čo s tým urobiť.
+    [Začať — zadarmo]"]
 
-    Hero --> Fear["😨 FEAR SECTION
-    Čo hrozí pri kontrole:
-    • Doplatky sociálneho + zdravotného poistenia
-    • Pokuty až do €33,000
-    • Reklasifikácia vzťahu na pracovný pomer
-    Inšpektori cielene hľadajú IT sektor"]
+    Hero --> Fear["⚠️ FEAR BLOCK
+    Čo vám hrozí:
+    • Doplatky odvodov za roky dozadu
+    • Pokuty až €33,000
+    • Reklasifikácia na pracovný pomer
+    IT sektor je primárny cieľ kontrol v 2026"]
 
-    Fear --> HowWorks["⚙️ HOW IT WORKS
-    1. Odpovedzte na 10 otázok (2 min)
-    2. Dostanete váš rizikový profil
-    3. Ak je riziko stredné/vysoké —
-       AI vytvorí váš osobný akčný plán"]
+    Fear --> How["⚙️ AKO TO FUNGUJE
+    1. Odpovedzte na 10 otázok (3 minúty) — zadarmo
+    2. Opíšte vašu situáciu vlastnými slovami
+    3. AI vyhodnotí vaše riziko a navrhne riešenie
+    4. Dostanete personalizovaný akčný plán"]
 
-    HowWorks --> Pricing["💰 PRICING
-    Kontrola rizika: ZADARMO
-    Akčný plán: €9.99
-    Kontrola zmluvy: €14.99
-    Bundle: €19.99"]
+    How --> Price["💰 CENA
+    Odpovedanie na otázky: ZADARMO
+    AI hodnotenie a odporúčania: €9.99
+    AI hodnotenie + kontrola zmluvy: €19.99"]
 
-    Pricing --> FAQ["❓ FAQ
-    Je to právne poradenstvo? Nie.
-    Kto je za to zodpovedný? Vy.
-    Je to dôverné? Áno.
-    Aké údaje zbierame? Minimálne."]
+    Price --> Trust["✅ DÔVERA
+    Analýza vychádza z §1 ods.2 Zákonníka práce
+    Každé odporúčanie obsahuje citáciu zákona
+    Vaše dáta nie sú zdieľané s tretími stranami"]
 
-    FAQ --> Footer["Footer: Disclaimer, GDPR, contact"]
+    Trust --> CTA2["[Začať hodnotenie — zadarmo]"]
+
+    CTA2 --> FAQ["❓ FAQ
+    Je to právne poradenstvo? Nie — je to informačný nástroj.
+    Môžem to urobiť bez účtovníka? Áno.
+    Čo sa stane s mojimi dátami? Sú šifrované, po 90 dňoch zmazané."]
+
+    FAQ --> Footer["Disclaimer | GDPR | Kontakt"]
 ```

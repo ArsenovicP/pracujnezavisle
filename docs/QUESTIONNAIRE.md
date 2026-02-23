@@ -1,19 +1,16 @@
 # Questionnaire Design — PracujNezávisle.sk
 
-## Two-Tier Questionnaire Design
+## Questionnaire Design
 
-### Tier 1: Basic Score (Free)
-- 10 multiple-choice questions
-- No text fields
-- Output: risk badge only (Nízke / Stredné / Vysoké) + list of triggered factors
-- Purpose: create awareness and urgency, drive conversion to paid tier
+Single questionnaire. Free to answer completely. Paid to get results.
 
-### Tier 2: AI Deep Assessment (Paid — €14.99)
-- Same 10 questions, but each has an optional free-text context field
-- One final open-ended question for general context
-- AI reads all answers + all text → produces thorough personalized analysis
-- No template-based scoring — the AI makes the risk judgment
-- Purpose: deliver real value; replace a €150 consultation
+- 10 questions, each with multiple choice + optional free-text context field
+- One final open-ended general context field
+- No login required
+- No payment required to answer
+- AI analysis generated **only after payment** — no wasted API credits
+- After last question: pricing screen (€9.99 assessment or €19.99 bundle)
+- AI reads all answers + all text → thorough personalized report
 
 ---
 
@@ -273,9 +270,10 @@ Character limit: 1,500 znakov.
 
 ---
 
-## Basic Scoring Algorithm (Free Tier Only)
+## Basic Scoring Algorithm (Backend Only — Not Shown to User)
 
-The free tier uses simple rule-based scoring. The AI doesn't see the answers.
+Used internally to include a structured risk signal in the AI prompt.
+The user never sees a score — they only see the full AI-generated report after paying.
 
 ```typescript
 type AnswerLevel = 'LOW' | 'MEDIUM' | 'HIGH';
@@ -339,9 +337,8 @@ The AI system prompt includes:
 
 ---
 
-## Pre-fill from Basic Score
+## Session Continuity
 
-When the user clicks "Get AI Assessment" from the free results page, their multiple-choice
-answers are pre-filled into the paid questionnaire. They only need to add context text.
-
-This makes the conversion frictionless: they've already done the hard part.
+Answers are saved in `localStorage` and to the server (anonymous UUID) as the user progresses.
+If the user closes the browser and returns, answers are restored automatically.
+Server-side session expires in 24h if no payment — then deleted (GDPR).

@@ -67,18 +67,14 @@ Email sequence: upsell to Účtomat Platform (invoicing + tax tools)
 
 ## Revenue Model
 
-### One-time payments only
-No subscription. Users pay once per assessment or contract review.
+### One-time payments only. No subscription.
 
-| Product | Price | Est. conversion |
-|---------|-------|----------------|
-| AI Deep Assessment | €14.99 | 20–35% of Stredné/Vysoké scorers |
-| Contract Review | €14.99 | 30–50% of assessment buyers |
-| Bundle | €24.99 | 25–35% choose bundle directly |
-
-**Why higher price (€14.99 vs. original €9.99):**
-The enhanced questionnaire with free-text context + thorough AI analysis is a genuinely better product.
-The comparison is against a €100–200 lawyer consultation, not against a quiz.
+| Product | Price | Notes |
+|---------|-------|-------|
+| Questionnaire | Free | All 10 questions + context fields |
+| AI Assessment | €9.99 | Generated after payment only |
+| Assessment + Contract Review bundle | €19.99 | Best value, shown as recommended |
+| Contract Review add-on | €14.99 | Available after assessment payment |
 
 ### Future: B2B (v2)
 - Companies assess their entire contractor pool

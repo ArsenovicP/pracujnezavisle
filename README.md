@@ -21,10 +21,10 @@ An AI-powered tool that:
 
 | Feature | Price |
 |---------|-------|
-| Dependency risk questionnaire + score | Free |
-| Personalized AI action plan | €9.99 one-time |
-| Contract (zmluva) AI review | €14.99 one-time |
-| Bundle: plan + contract review | €19.99 one-time |
+| Questionnaire (10 questions + context fields) | Free |
+| AI Assessment + personalized action plan | €9.99 one-time |
+| AI Assessment + Contract (zmluva) Review | €19.99 one-time |
+| Contract Review add-on (after assessment) | €14.99 one-time |
 
 ## Docs
 
