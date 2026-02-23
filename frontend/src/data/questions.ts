@@ -8,257 +8,378 @@ export interface QuestionOption {
 export interface Question {
   q: number;
   title: string;
-  subtitle?: string;
+  subtitle: string;
+  legalNote: string; // shown in Step 3 to explain WHY this matters
   options: QuestionOption[];
-  // Step 3: sub-question prompts shown per choice
   contextPrompts: Record<AnswerLevel, string[]>;
 }
 
+/**
+ * All questions grounded in Zákonník práce (311/2001 Z.z., ver. 01.01.2026)
+ *
+ * §1(2)  = zákonná definícia závislej práce (5 znakov)
+ * §9(3)  = definícia nadriadenosti — "určovať, ukladať, organizovať, riadiť, kontrolovať, záväzné pokyny"
+ * §47(1)(b) = funkčný test závislej práce — "pokyny, osobne, určený pracovný čas, pracovná disciplína"
+ * §43(1) = povinné náležitosti pracovnej zmluvy — druh práce, miesto, nástup, mzda
+ * §13(6) = zamestnávateľ nesmie zakázať inú zárobkovú činnosť — exkluzivita = red flag
+ */
 export const QUESTIONS: Question[] = [
   {
     q: 1,
-    title: 'Pre koľkých klientov pracujete?',
-    subtitle: 'Myslí sa aktívnych — tých, ktorým ste fakturovali v posledných 12 mesiacoch.',
+    title: 'Kto riadi a kontroluje vašu každodennú prácu?',
+    subtitle: 'Myslíme: kto vám hovorí čo a ako robiť, zadáva úlohy a kontroluje výsledky.',
+    legalNote: '§1 ods. 2 ZP: závislá práca = vzťah nadriadenosti a podriadenosti. §9 ods. 3 ZP: nadriadený "určuje, ukladá úlohy, organizuje, riadi, kontroluje a dáva záväzné pokyny."',
     options: [
-      { value: 'HIGH',   label: 'Iba jedného — výlučne pre neho pracujem' },
-      { value: 'MEDIUM', label: 'Dvoch alebo troch klientov' },
-      { value: 'LOW',    label: 'Viac ako troch klientov' },
+      {
+        value: 'HIGH',
+        label: 'Mám priameho nadriadeného u klienta — zadáva mi úlohy, kontroluje prácu, dáva záväzné pokyny',
+      },
+      {
+        value: 'MEDIUM',
+        label: 'Klient mi zadáva úlohy, ale detailný spôsob ich splnenia je na mne',
+      },
+      {
+        value: 'LOW',
+        label: 'Klient definuje iba výsledok (deliverable) — postup a spôsob práce sú výlučne moje rozhodnutie',
+      },
     ],
     contextPrompts: {
       HIGH: [
-        'Ako dlho trvá táto výlučná spolupráca? (v mesiacoch alebo rokoch)',
-        'Bránilo vám niečo pracovať pre iných — zmluva, kapacita, alebo niečo iné?',
-        'Hľadáte aktívne ďalších klientov? Ak áno, prečo sa to zatiaľ nepodarilo?',
+        'Kto konkrétne je váš nadriadený u klienta — meno, pozícia?',
+        'Ako sú zadávané úlohy — ústne na poradách, emailom, cez Jira/Asana, alebo inak?',
+        'Reportujete mu pravidelne o postupe práce? Ako často a akou formou?',
       ],
       MEDIUM: [
-        'Ako je rozdelený váš čas medzi klientov percentuálne? (napr. 80 % / 20 %)',
-        'Fakturujete každému klientovi aspoň raz za štvrťrok?',
-        'Sú to dlhodobé zmluvy alebo projektové spolupráce?',
+        'Existuje písomná dohoda (zmluva) o tom, čo rozhoduje klient a čo rozhodujete vy?',
+        'Ak máte iný odborný názor na riešenie — môžete sa presadiť a urobiť to po svojom?',
       ],
       LOW: [
-        'Je jeden klient výrazne dominantný čo do objemu práce?',
-        'Máte záznamy (faktúry) preukazujúce aktívnu spoluprácu s každým?',
+        'Ako preukazujete, že dodávate výsledok nie čas? (napr. zmluva o dielo, akceptačné protokoly)',
+        'Ak nedodáte výsledok v dohodnutej kvalite, čo nasleduje — penále na základe zmluvy?',
       ],
     },
   },
+
   {
     q: 2,
-    title: 'Kto určuje váš pracovný čas?',
+    title: 'Hovorí vám klient ako konkrétne máte pracovať?',
+    subtitle: 'Pokyny o postupe, metódach, technológiách — nie len "čo" ale "ako".',
+    legalNote: '§1 ods. 2 ZP: závislá práca = práca "podľa pokynov zamestnávateľa." §47 ods. 1 písm. b) ZP: zamestnanec "podľa pokynov zamestnávateľa vykonáva práce." Rozdiel: zamestnanec dostáva pokyny o POSTUPE; dodávateľ dostáva len zadanie VÝSLEDKU.',
     options: [
-      { value: 'HIGH',   label: 'Klient určuje presné hodiny kedy musím byť dostupný' },
-      { value: 'MEDIUM', label: 'Dohodnuté rámcové hodiny s určitou flexibilitou' },
-      { value: 'LOW',    label: 'Sám si určujem kedy a kde pracujem' },
+      {
+        value: 'HIGH',
+        label: 'Áno — klient určuje postupy, metódy, technológie a schvaľuje každý krok môjho postupu',
+      },
+      {
+        value: 'MEDIUM',
+        label: 'Čiastočne — klient určuje rámec (technológie, štandardy), ale detaily postupu si volím sám',
+      },
+      {
+        value: 'LOW',
+        label: 'Nie — klient zadáva výsledok, všetky metódy, nástroje a postupy volím výlučne sám',
+      },
     ],
     contextPrompts: {
       HIGH: [
-        'Je povinnosť byť dostupný v týchto hodinách napísaná v zmluve, alebo len v emailoch?',
-        'Eviduje klient vašu dochádzku alebo prítomnosť (napr. príchod/odchod)?',
-        'Čo sa stane ak pracujete mimo určených hodín alebo nie ste dostupný?',
+        'Existujú záznamy o pokynoch? (Jira tickety, emaily, Slack správy, procesné dokumenty klienta)',
+        'Môžete odporovať technickému rozhodnutiu klienta na základe svojho odborného názoru bez sankcií?',
+        'Kto schvaľuje váš postup pred pokračovaním na ďalšiu fázu?',
       ],
       MEDIUM: [
-        'Sú tieto rámcové hodiny v zmluve alebo len neformálna ústna dohoda?',
-        'Môžete v praxi pracovať v noci alebo cez víkend bez schválenia?',
-        'Musíte oznamovať klientovi keď ste nedostupný?',
+        'Uveďte konkrétny príklad: čo klient určuje a čo rozhodujete vy sami?',
+        'Môžete zvoliť inú technológiu alebo metódu ako klient preferuje, ak je to lepšie riešenie?',
+      ],
+      LOW: [
+        'Je toto autonómia zakotvená v zmluve? (napr. "dodávateľ je zodpovedný za výber metód")',
+        'Aký typ zmluvy máte — zmluva o dielo (§631+ OZ), mandátna zmluva (§566+ ObZ), alebo iné?',
+      ],
+    },
+  },
+
+  {
+    q: 3,
+    title: 'Kto určuje kedy a koľko hodín pracujete?',
+    subtitle: 'Pracovný čas, dostupnosť, povinné hodiny na pracovisku alebo online.',
+    legalNote: '§47 ods. 1 písm. b) ZP: zamestnanec pracuje "v určenom pracovnom čase" — toto je priamy zákonný znak závislej práce. Ak klient určuje váš pracovný čas, napĺňa sa tento zákonný znak.',
+    options: [
+      {
+        value: 'HIGH',
+        label: 'Klient — mám presne určené hodiny alebo dni kedy musím byť k dispozícii (napr. 9:00–17:00)',
+      },
+      {
+        value: 'MEDIUM',
+        label: 'Kombinovane — dohodnuté "core hours" alebo rámcové hodiny, ale s určitou flexibilitou',
+      },
+      {
+        value: 'LOW',
+        label: 'Ja sám — pracujem kedy chcem, klient zadáva len deadliny, nie hodiny',
+      },
+    ],
+    contextPrompts: {
+      HIGH: [
+        'Je to formálne v zmluve alebo len faktická prax/ustálený zvyk?',
+        'Eviduje klient vašu dochádzku alebo online prítomnosť? (access card, timesheet, standup meetings)',
+        'Čo sa stane ak nie ste dostupný v určených hodinách — aké to má dôsledky?',
+      ],
+      MEDIUM: [
+        'Aká je flexibilita v praxi? Môžete bez problémov pracovať v noci alebo cez víkend?',
+        'Musíte oznamovať klientovi keď ste nedostupný (dovolenka, voľno)?',
       ],
       LOW: [
         'Je vaša pracovná nezávislosť výslovne v zmluve? (napr. "dodávateľ nie je viazaný pracovným rozvrhom")',
-        'Pracujete v skutočnosti v rôznych hodinách, alebo fakticky stále 9–17?',
+        'Pracujete fakticky v rôznych hodinách, alebo sa váš rozvrh nepohybuje mimo 9–17 pracovných dní?',
       ],
     },
   },
+
   {
-    q: 3,
-    title: 'Kde vykonávate väčšinu práce?',
+    q: 4,
+    title: 'Musíte prácu vykonávať osobne, alebo môžete niekoho poslať miesto seba?',
+    subtitle: 'Môžete bez súhlasu klienta využiť subdodávateľa alebo kolegu?',
+    legalNote: '§1 ods. 2 ZP: závislá práca = práca vykonávaná "osobne zamestnancom." §47 ods. 1 písm. b) ZP: "vykonávať práce osobne." V obchodnom vzťahu môžete slobodne delegovať alebo subdodávať bez súhlasu klienta.',
     options: [
-      { value: 'HIGH',   label: 'Takmer výlučne v priestoroch klienta' },
-      { value: 'MEDIUM', label: 'Kombinácia — čiastočne u klienta, čiastočne vlastné priestory' },
-      { value: 'LOW',    label: 'Výlučne z vlastných priestorov (doma, coworking)' },
+      {
+        value: 'HIGH',
+        label: 'Musím pracovať osobne — nemôžem poslať niekoho iného, klient to nepripúšťa',
+      },
+      {
+        value: 'MEDIUM',
+        label: 'Môžem využiť subdodávateľa, ale klient musí každú osobu vopred schváliť',
+      },
+      {
+        value: 'LOW',
+        label: 'Áno — môžem slobodne poslať kolegu alebo subdodávateľa bez schválenia klientom',
+      },
     ],
     contextPrompts: {
       HIGH: [
-        'Máte u klienta pridelené stále pracovisko — vlastný stôl alebo kanceláriu?',
-        'Používate rovnaké vstupné karty alebo prístupy ako kmenoví zamestnanci?',
+        'Je povinnosť osobného plnenia v zmluve, alebo len faktická prax?',
+        'Skúste si predstaviť: čo by sa stalo, ak by ste dnes poslali kolegu namiesto seba?',
+        'Ste v zmluve identifikovaný menovite ako jediná osoba vykonávajúca prácu?',
+      ],
+      MEDIUM: [
+        'Aký je schvaľovací proces? Kto schvaľuje a ako dlho to trvá?',
+        'Stalo sa, že ste subdodávateľa reálne použili? Ako to prebehlo?',
+      ],
+      LOW: [
+        'Je právo slobodnej substitúcie/subdodávky výslovne v zmluve?',
+        'Máte reálnych subdodávateľov alebo kolegov, ktorých využívate? Máte na to vlastné zmluvy?',
+      ],
+    },
+  },
+
+  {
+    q: 5,
+    title: 'Môžete súčasne pracovať pre iných klientov alebo konkurenciu?',
+    subtitle: 'Faktická alebo zmluvná exkluzivita, konkurenčná doložka.',
+    legalNote: '§13 ods. 6 ZP: "Zamestnávateľ nesmie zamestnancovi zakázať výkon inej zárobkovej činnosti mimo zamestnávateľom určeného pracovného času." Ak váš klient toto robí — chová sa ako zamestnávateľ. Exkluzivita je jeden z najsilnejších ukazovateľov závislej práce.',
+    options: [
+      {
+        value: 'HIGH',
+        label: 'Nie — pracujem výlučne pre jedného klienta (fakticky alebo na základe zmluvnej doložky)',
+      },
+      {
+        value: 'MEDIUM',
+        label: 'Prevažne áno — 70–90% príjmu je od jedného klienta, príležitostne iní',
+      },
+      {
+        value: 'LOW',
+        label: 'Áno — aktívne pracujem pre 3 a viac klientov, príjem je diverzifikovaný',
+      },
+    ],
+    contextPrompts: {
+      HIGH: [
+        'Je exkluzivita v zmluve (konkurenčná doložka, zákaz práce pre tretie strany)?',
+        'Ak nie — prečo fakticky nepracujete pre iných? (kapacita, trh, alebo podmienka klienta?)',
+        'Čo by sa stalo, ak by ste oznámili klientovi, že začínate pracovať aj pre jeho konkurenta?',
+      ],
+      MEDIUM: [
+        'Ako je rozdelený váš príjem percentuálne? Aktívne hľadáte ďalších klientov?',
+        'Stalo sa, že klient nejakým spôsobom reagoval na vašu prácu pre iného klienta?',
+      ],
+      LOW: [
+        'Máte faktúry dokumentujúce aktívnu spoluprácu so všetkými klientmi za posledných 12 mesiacov?',
+        'Sú to dlhodobé projekty alebo jednorazové zákazky?',
+      ],
+    },
+  },
+
+  {
+    q: 6,
+    title: 'Kde fyzicky vykonávate väčšinu práce?',
+    subtitle: 'Priestory klienta vs. vlastné miesto (doma, coworking, vlastná kancelária).',
+    legalNote: '§43 ods. 1 písm. b) ZP: povinná náležitosť pracovnej zmluvy je "miesto výkonu práce" — pretože zamestnávateľ určuje kde zamestnanec pracuje. Ak klient určuje vaše miesto výkonu, napĺňa sa táto charakteristika pracovného pomeru.',
+    options: [
+      {
+        value: 'HIGH',
+        label: 'Takmer výlučne v priestoroch klienta — mám tam pridelené stále pracovisko',
+      },
+      {
+        value: 'MEDIUM',
+        label: 'Kombinácia — čiastočne u klienta, čiastočne z vlastných priestorov',
+      },
+      {
+        value: 'LOW',
+        label: 'Výlučne z vlastných priestorov — doma, coworking alebo vlastná kancelária',
+      },
+    ],
+    contextPrompts: {
+      HIGH: [
+        'Máte u klienta pridelený vlastný stôl alebo kanceláriu?',
+        'Používate rovnaké vstupné karty, prístupy alebo parkovanie ako kmenoví zamestnanci?',
         'Je fyzická prítomnosť podmienkou v zmluve alebo v internej politike klienta?',
       ],
       MEDIUM: [
-        'Koľko percent pracovného času ste fyzicky u klienta?',
-        'Požaduje klient prítomnosť v konkrétne dni, alebo je to vaša voľba?',
-        'Ak pracujete z domu — platíte si vlastné priestory (coworking, kancelária)?',
+        'Koľko percent pracovného času ste fyzicky u klienta? Je to dobrovoľné alebo požadované?',
+        'Platíte si vlastné priestory (coworking, kancelária) — je to evidované v účtovníctve?',
       ],
       LOW: [
-        'Platíte za coworking alebo kancelárske náklady sami — je to v účtovníctve?',
-        'Je miesto výkonu práce formálne v zmluve? (napr. "práca na diaľku")',
+        'Máte zmluvu na coworking alebo vlastnú kanceláriu evidovanú v účtovníctve?',
+        'Je miesto výkonu práce výslovne v zmluve s klientom? (napr. "práca na diaľku")',
       ],
     },
   },
+
   {
-    q: 4,
-    title: 'Čie zariadenia a nástroje používate?',
-    subtitle: 'Laptop, monitory, softvérové licencie, firemný telefón...',
+    q: 7,
+    title: 'Čie zariadenia, softvér a nástroje pri práci používate?',
+    subtitle: 'Laptop, monitory, licencie (GitHub, Jira, Adobe, IDE...), telefón, auto.',
+    legalNote: 'Poskytovanie pracovných prostriedkov klientom nie je priamy zákonný znak §1(2) ZP, ale je to kľúčový praktický indikátor, ktorý inšpektori používajú ako dôkaz nadriadenosti (M1) a ekonomickej závislosti (M3). Súdy ho konzistentne uznávajú ako relevantný faktor.',
     options: [
-      { value: 'HIGH',   label: 'Výlučne zariadenia a nástroje klienta' },
-      { value: 'MEDIUM', label: 'Kombinácia vlastných a klientových' },
-      { value: 'LOW',    label: 'Výlučne vlastné zariadenia a licencie' },
+      {
+        value: 'HIGH',
+        label: 'Výlučne zariadenia a softvérové licencie klienta — nemám vlastné pracovné vybavenie',
+      },
+      {
+        value: 'MEDIUM',
+        label: 'Kombinácia — niektoré zariadenia sú moje, iné (napr. licencie, firemný systém) od klienta',
+      },
+      {
+        value: 'LOW',
+        label: 'Výlučne vlastné zariadenia, vlastné softvérové licencie — klient mi nič neposkytuje',
+      },
     ],
     contextPrompts: {
       HIGH: [
-        'Kto je vlastníkom zariadení — sú evidované ako aktíva firmy klienta?',
-        'Softvérové licencie (GitHub, Jira, Adobe...) — zakúpené na klienta alebo na vás?',
-        'Môžete si vziať tieto zariadenia domov alebo sú len na pracovisku?',
+        'Kto je vlastníkom zariadení — sú to aktíva firmy klienta?',
+        'Môžete si tieto zariadenia vziať domov alebo sú prístupné len na pracovisku klienta?',
+        'Softvérové licencie (GitHub, Jira, Adobe...) — sú zakúpené na klienta alebo na vás?',
       ],
       MEDIUM: [
-        'Ktoré zariadenia alebo nástroje sú od klienta a ktoré vaše?',
+        'Ktoré zariadenia sú vaše a ktoré od klienta — uveďte konkrétne?',
         'Odpisujete vlastné zariadenia vo svojom podnikateľskom účtovníctve?',
       ],
       LOW: [
         'Máte nákupné doklady alebo odpisujete zariadenia v účtovníctve?',
-        'Sú všetky softvérové licencie zakúpené na vaše meno alebo firmu?',
+        'Aká je celková hodnota vášho podnikateľského vybavenia?',
       ],
     },
   },
-  {
-    q: 5,
-    title: 'Kto riadi spôsob výkonu vašej práce?',
-    subtitle: 'Hovoríme o tom, KTO určuje postup — nie čo má byť výsledkom.',
-    options: [
-      { value: 'HIGH',   label: 'Klient určuje postup krok za krokom (detailné pokyny)' },
-      { value: 'MEDIUM', label: 'Klient určuje rámec, ja rozhodujem o postupe' },
-      { value: 'LOW',    label: 'Klient definuje iba výsledok, postup je úplne na mne' },
-    ],
-    contextPrompts: {
-      HIGH: [
-        'Máte priameho nadriadeného (line managera) u klienta, ktorý zadáva úlohy?',
-        'Sú pokyny zadávané cez Jira, Asana alebo iný interný systém klienta?',
-        'Môžete odporovať technickému rozhodnutiu klienta na základe vlastného názoru?',
-      ],
-      MEDIUM: [
-        'Ako je to definované v zmluve — dostávate "zadanie" alebo "pracovné pokyny"?',
-        'Môžete si sami zvoliť nástroje alebo technológie na riešenie úlohy?',
-      ],
-      LOW: [
-        'Je to explicitne v zmluve? (napr. "zmluva o dielo", "dodávateľ je zodpovedný za výsledok")',
-        'Existujú akceptačné protokoly dokumentujúce odovzdaný výsledok?',
-      ],
-    },
-  },
-  {
-    q: 6,
-    title: 'Ste integrovaný do organizačnej štruktúry klienta?',
-    options: [
-      { value: 'HIGH',   label: 'Áno — som v org. schéme, mám pozíciu a nadriadeného' },
-      { value: 'MEDIUM', label: 'Čiastočne — neformálna integrácia (interné chaty, porady)' },
-      { value: 'LOW',    label: 'Nie — som vedený ako externý dodávateľ' },
-    ],
-    contextPrompts: {
-      HIGH: [
-        'Máte @klient.sk emailovú adresu? Ak áno, aká pozícia je zobrazená?',
-        'Ste v LinkedIn, Slacku alebo internom direktóri klienta s jeho pracovnou pozíciou?',
-        'Ste pozývaný na interné eventy pre zamestnancov (team building, firemné akcie)?',
-      ],
-      MEDIUM: [
-        'Máte prístup k intranetu, HR systému alebo interným dokumentom klienta?',
-        'Ako vás klient definuje v internej komunikácii — "kolega" alebo "dodávateľ"?',
-      ],
-      LOW: [
-        'Je váš status "externý dodávateľ" viditeľný aj voči zamestnancom klienta?',
-        'Ako vás klient predstavuje novým kolegom alebo externým partnerom?',
-      ],
-    },
-  },
-  {
-    q: 7,
-    title: 'Môžete odmietnuť konkrétnu úlohu alebo zadanie?',
-    options: [
-      { value: 'HIGH',   label: 'Nie — každú úlohu musím splniť' },
-      { value: 'MEDIUM', label: 'Teoreticky áno, v praxi je to problematické' },
-      { value: 'LOW',    label: 'Áno — odmietnutie je bežné a prijateľné' },
-    ],
-    contextPrompts: {
-      HIGH: [
-        'Je povinnosť splniť každé zadanie explicitne v zmluve?',
-        'Existujú zmluvné penále alebo sankcie za odmietnutie úlohy?',
-        'Môžete niekoho iného poslať namiesto seba (subdodávateľ) bez súhlasu klienta?',
-      ],
-      MEDIUM: [
-        'Čo konkrétne by sa stalo ak by ste odmietli — hrozí ukončenie zmluvy?',
-        'Stalo sa, že ste niečo odmietli? Ako to prebehlo?',
-      ],
-      LOW: [
-        'Je právo odmietnuť zadanie výslovne v zmluve?',
-        'Môžete sa dať zastúpiť inou osobou alebo subdodávateľom bez súhlasu klienta?',
-      ],
-    },
-  },
+
   {
     q: 8,
-    title: 'Ako je štruktúrovaná vaša odmena?',
+    title: 'Môžete odmietnuť konkrétnu úlohu alebo zadanie?',
+    subtitle: 'Prakticky — čo sa stane, ak poviete "túto úlohu neurobím"?',
+    legalNote: '§47 ods. 1 písm. b) ZP: zamestnanec "dodržiava pracovnú disciplínu" — vrátane plnenia každého zákonného pokunu. §47 ods. 3 ZP: zamestnanec môže odmietnuť iba prácu, ktorá je v rozpore so zákonom alebo ohrozuje zdravie. V obchodnom vzťahu môžete odmietnuť akékoľvek zadanie z akéhokoľvek obchodného dôvodu.',
     options: [
-      { value: 'HIGH',   label: 'Pevná mesačná suma — rovnaká každý mesiac' },
-      { value: 'MEDIUM', label: 'Mesačne, ale podľa skutočne odpracovaného alebo dodaného' },
-      { value: 'LOW',    label: 'Projektovo alebo nepravidelne — po dokončení diela' },
+      {
+        value: 'HIGH',
+        label: 'Nie — každú úlohu musím splniť; zmluva obsahuje sankcie za nesplnenie zadaní',
+      },
+      {
+        value: 'MEDIUM',
+        label: 'Teoreticky áno, ale v praxi by odmietnutie znamenalo vážne problémy (ukončenie zmluvy)',
+      },
+      {
+        value: 'LOW',
+        label: 'Áno — rozsah prác sa vždy dohaduje; odmietnutie zadania je bežné a akceptované',
+      },
     ],
     contextPrompts: {
       HIGH: [
-        'Je táto pevná mesačná suma definovaná v zmluve ako odmena?',
-        'Dostávate rovnakú sumu bez ohľadu na objem skutočne dodanej práce?',
-        'Je výplatný cyklus rovnaký každý mesiac (napr. vždy 5. v mesiaci)?',
+        'Aké konkrétne sankcie obsahuje zmluva za nesplnenie zadania?',
+        'Sú úlohy zadávané jednostranne klientom bez vášho súhlasu s rozsahom?',
+        'Môžete v zmluve nájsť klauzulu o rozsahu prác a ako sa zmeny rozsahu dohadujú?',
       ],
       MEDIUM: [
-        'Existuje dokumentácia čo bolo konkrétne dodané za každú faktúru?',
-        'Líšia sa vaše faktúry mesiac od mesiaca vo výške alebo len minimálne?',
+        'Stalo sa, že ste odmietli zadanie? Čo sa stalo a ako to prebehlo?',
+        'Ak by ste odmietli — hrozilo by ukončenie zmluvy bez výpovednej doby alebo penále?',
       ],
       LOW: [
-        'Viete preukázať projektovú štruktúru — zmluvy, deliverables, odovzdávacie záznamy?',
-        'Fakturujete po odovzdaní konkrétneho výstupu, nie pravidelne každý mesiac?',
+        'Je právo odmietnuť zadanie explicitne v zmluve?',
+        'Uveďte príklad — aké zadanie ste odmietli alebo prerokúvali a ako to prebehlo?',
       ],
     },
   },
+
   {
     q: 9,
-    title: 'Ako dlho trvá spolupráca a je exkluzívna?',
+    title: 'Ako je štruktúrovaná vaša odmena?',
+    subtitle: 'Pravidelnosť, výška, väzba na konkrétne dodané výstupy.',
+    legalNote: '§43 ods. 1 písm. d) ZP: povinná náležitosť pracovnej zmluvy sú "mzdové podmienky." Pravidelná fixná platba bez väzby na konkrétny dodaný výsledok = mzdový vzor = silný indikátor pracovného pomeru. Skutočný dodávateľ fakturuje za konkrétne dielo alebo výkon.',
     options: [
-      { value: 'HIGH',   label: '2 roky a viac, pracujem výlučne pre tohto klienta' },
-      { value: 'MEDIUM', label: '1–2 roky, prevažne jeden klient' },
-      { value: 'LOW',    label: 'Menej ako rok alebo viacero aktívnych klientov' },
+      {
+        value: 'HIGH',
+        label: 'Pevná mesačná suma — rovnaká každý mesiac bez ohľadu na skutočný objem dodanej práce',
+      },
+      {
+        value: 'MEDIUM',
+        label: 'Mesačné faktúry, ale výška závisí od skutočne odpracovaného alebo dodaného objemu',
+      },
+      {
+        value: 'LOW',
+        label: 'Projektovo alebo nepravidelne — fakturujem vždy po dodaní konkrétneho výstupu/diela',
+      },
     ],
     contextPrompts: {
       HIGH: [
-        'Je exkluzivita formálna (zmluva zakazujúca iných klientov) alebo faktická (kapacita)?',
-        'Boli ste niekedy zamestnancom tohto klienta pred začiatkom freelance spolupráce?',
-        'Čo by sa stalo keby ste oznámili klientovi, že začínate pracovať aj pre iného?',
+        'Je táto mesačná suma definovaná v zmluve ako fixná odmena?',
+        'Existuje dokumentácia čo konkrétne bolo dodané za každú mesačnú faktúru?',
+        'Dostávate sumu v rovnaký deň každý mesiac (napr. vždy 5. alebo k poslednému)?',
       ],
       MEDIUM: [
-        'Zmenila sa situácia počas tohto obdobia — pribudli iní klienti?',
-        'Existujú faktúry pre iných klientov z tohto obdobia, hoci malé?',
+        'Existujú záznamy (timesheety, deliverables, akceptačné protokoly) čo bolo dodané za každú faktúru?',
+        'Líšia sa vaše faktúry mesiac od mesiaca vo výške, alebo sú prakticky identické?',
       ],
       LOW: [
-        'Ak je to kratšia spolupráca — je naplánovaná ako dlhodobá alebo projektová?',
-        'Máte aktívne ďalšie zmluvy alebo rokovania s inými klientmi?',
+        'Máte k fakturám odovzdávacie záznamy alebo akceptačné protokoly preukazujúce konkrétne dielo?',
+        'Aký typ zmluvy podkladá každú faktúru — zmluva o dielo, objednávka, iné?',
       ],
     },
   },
+
   {
     q: 10,
-    title: 'Nesie vaše podnikanie reálne riziko a náklady?',
-    subtitle: 'Myslí sa: vlastné investície, možnosť nezaplatenia, obchodné poistenie...',
+    title: 'Nesie vaše podnikanie reálne ekonomické riziko?',
+    subtitle: 'Vlastné investície, možnosť straty, podnikateľské poistenie.',
+    legalNote: '§1 ods. 2 ZP: závislá práca = práca "pre zamestnávateľa" — ekonomický prospech z práce plynie zamestnávateľovi, nie zamestnancovi. Skutočný podnikateľ investuje vlastné zdroje, nesie riziko nesplnenia záväzkov voči klientom, môže prísť o peniaze. Ak ste len "predávač vlastného času" bez vlastného podnikateľského rizika — ekonomicky fungujete ako zamestnanec.',
     options: [
-      { value: 'HIGH',   label: 'Žiadne vlastné náklady ani podnikateľské riziko' },
-      { value: 'MEDIUM', label: 'Minimálne — zopár drobných nákladov' },
-      { value: 'LOW',    label: 'Áno — vlastné vybavenie, náklady, riziko nezaplatenia' },
+      {
+        value: 'HIGH',
+        label: 'Žiadne — nemám vlastné podnikateľské náklady, poistenie ani reálne riziko',
+      },
+      {
+        value: 'MEDIUM',
+        label: 'Minimálne — zopár drobných výdavkov (telefón, internet), ale reálne podnikateľské riziko nenesiem',
+      },
+      {
+        value: 'LOW',
+        label: 'Áno — mám vlastné investície, podnikateľské poistenie a reálne nesiem riziko nesplnenia',
+      },
     ],
     contextPrompts: {
       HIGH: [
-        'Hradí klient všetky vaše pracovné náklady priamo alebo ich zahŕňa do odmeny?',
-        'Stalo sa, že klient nezaplatil alebo meškalo s platbou?',
-        'Máte vo svojom účtovníctve firemné náklady (čo si odpisujete)?',
+        'Čo konkrétne odpisujete vo svojom účtovníctve ako podnikateľské náklady?',
+        'Máte uzatvorené podnikateľské poistenie zodpovednosti za škodu?',
+        'Stalo sa niekedy, že klient nezaplatil alebo oneskoril platbu? Ako ste to riešili?',
       ],
       MEDIUM: [
-        'Aké konkrétne náklady máte? (napr. laptop, mobil, internet)',
-        'Sú tieto náklady formálne v účtovníctve alebo len súkromné výdavky?',
+        'Aká je celková ročná výška vašich podnikateľských nákladov (bez osobných výdavkov)?',
+        'Máte podnikateľské poistenie? Ak nie — prečo?',
       ],
       LOW: [
-        'Aká je ročná výška vašich podnikateľských nákladov?',
-        'Máte uzatvorené profesionálne poistenie zodpovednosti za škodu?',
+        'Aká je celková hodnota vašich podnikateľských aktív a investícií?',
+        'Máte doklady (faktúry, odpisy, poistné zmluvy) preukazujúce podnikateľskú substanciu?',
       ],
     },
   },
