@@ -1,19 +1,19 @@
 # Feature Specification — PracujNezávisle.sk
 
-Simple product. One questionnaire, two paid products.
+Simple product. One questionnaire, two paid products. No "AI" in user-facing copy.
 
 ---
 
 ## Pricing
 
-| Product | Price | What you get |
-|---------|-------|-------------|
-| Questionnaire | **Free** | Answer all 10 questions with context — no payment required |
-| AI Assessment | **€9.99** | Full AI analysis + personalized action plan |
-| AI Assessment + Contract Review | **€19.99** | Both products (save €5) |
-| Contract Review (add-on after assessment) | **€14.99** | Available after assessment |
+| Product | User-facing name | Price |
+|---------|-----------------|-------|
+| Steps 1–3 | Hodnotenie rizika | **Free** |
+| Full analysis + action plan | Kompletná analýza | **€9.99** |
+| Analysis + contract review | Analýza + Kontrola zmluvy | **€19.99** |
+| Contract review add-on | Kontrola zmluvy | **€14.99** |
 
-**One-time payments only. No subscription.**
+**One-time payments only. No subscription. Never say "AI" in UI copy.**
 
 ---
 
@@ -52,20 +52,57 @@ No login, no payment, no account.
 
 ### Description
 Immediately after Step 1, show a rule-based evaluation of their multiple-choice answers.
-This is the **hook** — it shows enough to create urgency, then invites them to elaborate.
+Creates urgency for VYSOKÉ/STREDNÉ, soft reassurance for NÍZKE.
 
-### What's shown
-- Risk badge: 🔴 VYSOKÉ / 🟡 STREDNÉ / 🟢 NÍZKE RIZIKO
-- List of triggered risk factors (names only, no explanations or advice)
-- For VYSOKÉ: emphasize urgency ("X závažných faktorov")
-- Message: *"Pre presnú AI analýzu vašej konkrétnej situácie potrebujeme vedieť viac. Je to zadarmo."*
-- CTA: **"Pokračovať — opísať moju situáciu →"**
+### Never say "AI" anywhere on this screen (or anywhere in the product UI).
+Use: "analýza", "hodnotenie", "správa", "váš plán", "naša analýza"
 
-### What's NOT shown here
-- No explanations of what the factors mean
-- No recommendations or advice
-- No "you are safe" conclusion
-- Everything actionable is behind the paywall
+### 🔴 VYSOKÉ RIZIKO — copy and UX
+
+**Headline:** `🔴 Identifikovali sme [X] závažných rizikových faktorov`
+
+**Body:**
+> Bez podrobnejších informácií o vašej situácii nie je možné pripraviť
+> konkrétne riešenia ani odporúčania.
+>
+> Opísanie každého faktora je **nevyhnutný krok** pred prípravou
+> vášho osobného akčného plánu.
+
+**CTA:** `Opísať situáciu a získať riešenie →` — large, red button
+**No skip option shown.** User must click the CTA to continue.
+
+---
+
+### 🟡 STREDNÉ RIZIKO — copy and UX
+
+**Headline:** `🟡 Identifikovali sme [X] rizikových faktorov`
+
+**Body:**
+> Váš prípad je na hranici — detaily rozhodnú, či potrebujete okamžité kroky.
+>
+> Opíšte každú odpoveď podrobnejšie, aby sme vedeli presne
+> posúdiť vašu situáciu a navrhnúť, čo treba zmeniť.
+
+**CTA:** `Pokračovať na podrobnú analýzu →` — large, orange button
+**No skip option shown prominently.**
+
+---
+
+### 🟢 NÍZKE RIZIKO — copy and UX
+
+**Headline:** `🟢 Vaše odpovede naznačujú nízke riziko`
+
+**Body:**
+> To je dobrá správa. Váš pracovný vzťah nevykazuje výrazné znaky závislej práce.
+>
+> Ak chcete písomné potvrdenie a odporúčania ako si tento stav
+> udržať do budúcna, môžete pokračovať.
+
+**Primary CTA:** `Získať potvrdenie a odporúčania →` — smaller, green, less prominent
+**Secondary link:** `Preskočiť na výber hodnotenia` — plain text link, below the button
+
+Step 3 is still shown for NÍZKE (more context = better report) but framed as optional.
+Pricing screen is still shown — convert them, just with less urgency.
 
 ### Analytics events
 - `step2_viewed` — with preliminary risk level (NIZKE/STREDNE/VYSOKE)
@@ -78,7 +115,7 @@ This is the **hook** — it shows enough to create urgency, then invites them to
 Single scrollable page. Shows all 10 questions with the user's chosen answer highlighted,
 and a text field under each for them to describe their specific situation.
 
-This is the context-gathering step. The more they write, the better the AI report.
+This is the context-gathering step. The more they write, the better the správa.
 
 ### Page structure
 For each of the 10 questions:
@@ -107,21 +144,41 @@ Je niečo ďalšie o vašom pracovnom vzťahu,
 Submit button: **"Pokračovať na výber hodnotenia →"**
 
 ### Notes
-- Text fields are optional — user can skip all and go straight to pricing
-- Encourage completion: "Vyplnili ste X z 10 polí" (live counter)
+- Text fields are always optional — user can leave all blank and submit
+- Encourage completion: *"Vyplnili ste X z 10 polí — čím viac detailov, tým presnejšia analýza"* (live counter)
 - All text saved to server on submit (not as they type — one save on submit)
+- For 🔴 VYSOKÉ / 🟡 STREDNÉ: user arrives here without a skip option — they're already committed
+- For 🟢 NÍZKE: user may have used the skip link on Step 2 and gone directly to the pricing screen
 
 ### Analytics events
 - `step3_started` — page viewed
-- `step3_completed` — submitted (with count of non-empty context fields)
+- `step3_completed` — submitted (with count of non-empty context fields 0–11)
+- `step3_skipped` — user used NÍZKE skip link directly to pricing
 
 ---
 
-## F2 — AI Assessment (€9.99)
+## F4 — Pricing Screen (differentiated by risk level)
+
+### VYSOKÉ / STREDNÉ — urgent framing
+- Headline: *"Vaše hodnotenie je pripravené. Získajte váš osobný akčný plán."*
+- Show triggered factors again as reminder of the problem
+- **Recommended (highlighted):** Analýza + Kontrola zmluvy — €19.99
+- Secondary: Len analýza — €9.99
+- No "skip" or "later" option
+
+### NÍZKE — softer framing
+- Headline: *"Vaše predbežné hodnotenie je priaznivé. Chcete písomné potvrdenie?"*
+- Both options shown equally, less aggressive
+- Secondary link: *"Nie, ďakujem"* — exits with a gentle re-engagement email offer
+
+---
+
+## F5 — Kompletná analýza (€9.99)
 
 ### Description
-Claude reads all 10 answers (choice + context text) and the final general context field,
+Our system analyzes all 10 answers (choice + context text) and the general context field,
 then produces a thorough personalized risk analysis and action plan.
+**Never call it "AI" in user-facing copy.**
 
 **Report generated ONLY after payment confirmation via Stripe webhook.**
 No speculative generation. No partial results shown before payment.

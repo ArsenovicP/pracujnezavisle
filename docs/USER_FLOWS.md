@@ -37,8 +37,8 @@ flowchart TD
     K --> L[Pricing screen\nAnswers ready — get your AI analysis]
 
     L --> M{Choose product}
-    M -->|AI hodnotenie — €9.99| N[Stripe Checkout €9.99]
-    M -->|Hodnotenie + Zmluva — €19.99 ✨ Odporúčame| O[Stripe Checkout €19.99]
+    M -->|Kompletná analýza — €9.99| N[Stripe Checkout €9.99]
+    M -->|Analýza + Kontrola zmluvy — €19.99 ✨ Odporúčame| O[Stripe Checkout €19.99]
 
     N --> P[Stripe webhook: payment confirmed]
     O --> P
@@ -77,44 +77,64 @@ flowchart TD
 
 ## 3. Step 2 — Preliminary Evaluation Screen
 
+Different copy and urgency level based on risk score.
+
 ```mermaid
 flowchart TD
     Eval[Rule-based score from Step 1] --> Level{Risk level}
 
-    Level -->|Score 0-3 / 0 HIGH| Nizke["
-        🟢 NÍZKE RIZIKO
-        Vaše odpovede naznačujú nízke riziko závislej práce.
-        Pre úplnú istotu vám AI môže potvrdiť prečo,
-        a upozorniť na prípadné slabé miesta.
-    "]
-
-    Level -->|Score 4-7 / 1-2 HIGH| Stredne["
-        🟡 STREDNÉ RIZIKO
-        Identifikovali sme X rizikových faktorov:
-        • [Factor name 1]
-        • [Factor name 2]
-        • ...
-        Pre konkrétne odporúčania opíšte vašu situáciu.
-    "]
-
-    Level -->|Score 8+ / 3+ HIGH| Vysoke["
+    Level -->|8+ pts or 3×HIGH| Vysoke["
         🔴 VYSOKÉ RIZIKO
-        Identifikovali sme X závažných rizikových faktorov:
-        • [Factor name 1] ← HIGH
-        • [Factor name 2] ← HIGH
-        • ...
-        Toto je vážny nález. AI vám navrhne ako situáciu riešiť.
+        Identifikovali sme [X] závažných rizikových faktorov.
+
+        ─────────────────────────────────────────────
+        Bez podrobnejších informácií nie je možné
+        posúdiť váš prípad ani navrhnúť konkrétne riešenia.
+
+        Opíšte každý faktor — je to nevyhnutný krok
+        pred prípravou vášho osobného akčného plánu.
+        ─────────────────────────────────────────────
+
+        [🔴 Opísať situáciu a získať riešenie →]
+        BIG RED BUTTON — no skip option shown
     "]
 
-    Nizke & Stredne & Vysoke --> Hook["
-        Pre presnú AI analýzu vašej konkrétnej situácie
-        potrebujeme vedieť viac o každej odpovedi.
+    Level -->|4-7 pts / 1-2 HIGH| Stredne["
+        🟡 STREDNÉ RIZIKO
+        Identifikovali sme [X] rizikových faktorov.
+        Váš prípad je na hranici — detaily rozhodnú.
 
-        Je to zadarmo a zaberie ~5 minút.
+        ─────────────────────────────────────────────
+        Aby sme vedeli presne posúdiť vašu situáciu
+        a navrhnúť, čo treba zmeniť, opíšte nám
+        každú odpoveď podrobnejšie.
+        ─────────────────────────────────────────────
+
+        [🟡 Pokračovať na podrobnú analýzu →]
+        ORANGE BUTTON — no skip option shown
     "]
 
-    Hook --> CTA["[Pokračovať — opísať moju situáciu →]"]
+    Level -->|0-3 pts / 0 HIGH| Nizke["
+        🟢 NÍZKE RIZIKO
+        Vaše odpovede naznačujú nízke riziko.
+        To je dobrá správa.
+
+        ─────────────────────────────────────────────
+        Ak chcete písomné potvrdenie a odporúčania
+        ako si tento stav udržať do budúcna,
+        môžete pokračovať na podrobnú analýzu.
+        ─────────────────────────────────────────────
+
+        [Získať potvrdenie a odporúčania →]  ← green, smaller
+        [Preskočiť na výber hodnotenia]      ← secondary text link
+    "]
 ```
+
+### Key UX rules for Step 2
+- 🔴 VYSOKÉ: **No skip option.** Step 3 is framed as mandatory. "Nevyhnutný krok." Large single CTA.
+- 🟡 STREDNÉ: **No skip option shown prominently.** "Detaily rozhodnú" creates uncertainty → drives to Step 3.
+- 🟢 NÍZKE: **Skip link shown** as secondary option. Step 3 is "optional but recommended." Softer tone.
+- Never mention "AI" anywhere in the UI copy. Say "analýza", "hodnotenie", "správa", "váš plán".
 
 ---
 

@@ -22,8 +22,8 @@ An AI-powered tool that:
 | Feature | Price |
 |---------|-------|
 | Questionnaire (10 questions + context fields) | Free |
-| AI Assessment + personalized action plan | €9.99 one-time |
-| AI Assessment + Contract (zmluva) Review | €19.99 one-time |
+| Kompletná analýza + personalized action plan | €9.99 one-time |
+| Kompletná analýza + Contract (zmluva) Review | €19.99 one-time |
 | Contract Review add-on (after assessment) | €14.99 one-time |
 
 ## Docs

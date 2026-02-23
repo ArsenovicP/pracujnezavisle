@@ -72,7 +72,7 @@ Email sequence: upsell to Účtomat Platform (invoicing + tax tools)
 | Product | Price | Notes |
 |---------|-------|-------|
 | Questionnaire | Free | All 10 questions + context fields |
-| AI Assessment | €9.99 | Generated after payment only |
+| Kompletná analýza | €9.99 | Generated after payment only |
 | Assessment + Contract Review bundle | €19.99 | Best value, shown as recommended |
 | Contract Review add-on | €14.99 | Available after assessment payment |
 
