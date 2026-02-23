@@ -261,7 +261,7 @@ pracujnezavisle/
 │   ├── Dockerfile
 │   └── package.json
 ├── docs/
-├── .GitHub Actions/workflows/ci.yml
+├── .github/workflows/ci.yml
 ├── docker-compose.prod.yml
 └── README.md
 ```

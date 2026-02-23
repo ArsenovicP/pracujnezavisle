@@ -18,6 +18,9 @@ RUN npm run build
 # Prune dev deps after build
 RUN npm prune --omit=dev
 
+COPY start.sh ./
+RUN chmod +x start.sh
+
 EXPOSE 3001
 
-CMD ["node", "dist/server.js"]
+CMD ["sh", "start.sh"]

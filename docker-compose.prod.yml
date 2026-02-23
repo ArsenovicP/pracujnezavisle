@@ -39,6 +39,7 @@ services:
       RESEND_API_KEY: ${RESEND_API_KEY}
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-noreply@pracujnezavisle.sk}
       BASE_URL: ${BASE_URL:-https://pracujnezavisle.sk}
+      FRONTEND_URL: ${BASE_URL:-https://pracujnezavisle.sk}
     depends_on:
       postgres:
         condition: service_healthy

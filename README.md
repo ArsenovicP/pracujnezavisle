@@ -62,7 +62,7 @@ No subscription. One-time payments only. No "AI" in user-facing copy.
 | Analysis | Anthropic Claude Opus (direct SDK, not n8n) |
 | Email | Resend |
 | Hosting | Homelab → Hetzner |
-| CI/CD | GitHub Actions Actions |
+| CI/CD | GitHub Actions |
 
 ---
 
@@ -147,7 +147,7 @@ stripe listen --forward-to localhost:3001/api/webhook/stripe
 - [ ] Set up Resend → fill `RESEND_API_KEY`
 - [ ] Register `pracujnezavisle.sk`
 - [ ] Configure Stripe webhook → fill `STRIPE_WEBHOOK_SECRET`
-- [ ] Write GitHub Actions CI/CD pipeline
+- [ ] Configure GitHub Actions CI/CD pipeline
 - [ ] Add Caddy vhost on homelab
 
 ---

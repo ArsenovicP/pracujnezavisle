@@ -11,8 +11,8 @@ Items marked **✅** are done. Items marked **[YOU]** need your action.
 
 | Item | Status | Notes |
 |------|--------|-------|
-| Gitea repo created | ✅ | `arsenovic/pracujnezavisle` on ghcr.io |
-| `openclaw-bot` access | ✅ | Write access confirmed, push working |
+| GitHub repo created | ✅ | `P/pracujnezavisle` on github.com |
+| Repository access | ✅ | Push access confirmed |
 | Legal research complete | ✅ | ZP §1,§9,§11,§13,§43,§47 + Zákon 82/2005 + 125/2006 |
 | Questionnaire design | ✅ | 10 questions mapped to specific §§ |
 | Claude prompt written | ✅ | Full statutory text embedded in system prompt |
@@ -136,7 +136,7 @@ stripe listen --forward-to localhost:3001/api/webhook/stripe
 | Register `pracujnezavisle.sk` | ⬜ | Websupport.sk or your registrar, ~€10/year |
 | DNS pointing to homelab | ⬜ | After domain registered |
 | Caddy vhost configured | ⬜ | New vhost: `pracujnezavisle.sk` → docker container |
-| GitHub Actions CI/CD pipeline | ⬜ | `/.GitHub Actions/workflows/ci.yml` — mirror uctomat pattern |
+| GitHub Actions CI/CD | ⬜ | `/.github/workflows/ci.yml` |
 | Swap Stripe test → live keys | ⬜ | After Stripe identity verification complete |
 | GDPR / legal text pages | ⬜ | Ochrana osobných údajov, Podmienky používania |
 | Cookie/analytics notice | ⬜ | Only server-side analytics used — minimal GDPR exposure |

@@ -12,6 +12,21 @@ import { reportRouter } from './routes/report';
 const app = express();
 const PORT = process.env.PORT || 3001;
 
+// Trust Caddy reverse proxy (one hop)
+app.set('trust proxy', 1);
+
+// ─── Startup env check ────────────────────────────────────────────────────────
+const REQUIRED_ENV = [
+  'DATABASE_URL', 'ANTHROPIC_API_KEY', 'STRIPE_SECRET_KEY',
+  'STRIPE_WEBHOOK_SECRET', 'STRIPE_PRICE_ASSESSMENT',
+];
+const missing = REQUIRED_ENV.filter(k => !process.env[k]);
+if (missing.length > 0) {
+  console.error('[startup] ⚠️  Missing env vars:', missing.join(', '));
+} else {
+  console.log('[startup] ✓ All required env vars present');
+}
+
 // ─── Security ────────────────────────────────────────────────────────────────
 app.use(helmet());
 app.use(cors({

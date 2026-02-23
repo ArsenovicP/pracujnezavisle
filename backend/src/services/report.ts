@@ -356,14 +356,22 @@ C) ODPORÚČANÁ ŠTRUKTÚRA ZMLUVY pre ich typ vzťahu.
 // ─── Main generation function ──────────────────────────────────────────────────
 export async function generateReport(assessmentId: string, product: string): Promise<void> {
   const startTime = Date.now();
+  console.log(`[report] generateReport START | assessmentId: ${assessmentId} | product: ${product}`);
 
   const assessment = await prisma.assessment.findUnique({
     where: { id: assessmentId },
   });
 
-  if (!assessment) throw new Error(`Assessment not found: ${assessmentId}`);
-  if (!assessment.step1Answers) throw new Error(`No answers for: ${assessmentId}`);
+  if (!assessment) {
+    console.error(`[report] ABORT: assessment not found: ${assessmentId}`);
+    throw new Error(`Assessment not found: ${assessmentId}`);
+  }
+  if (!assessment.step1Answers) {
+    console.error(`[report] ABORT: no answers for: ${assessmentId}`);
+    throw new Error(`No answers for: ${assessmentId}`);
+  }
 
+  console.log(`[report] building prompt...`);
   const userPrompt = buildPrompt({
     step1Answers: assessment.step1Answers,
     contextTexts: assessment.contextTexts,
@@ -372,6 +380,12 @@ export async function generateReport(assessmentId: string, product: string): Pro
     highAnswerCount: assessment.highAnswerCount,
     product,
   });
+
+  console.log(`[report] calling Anthropic API (claude-opus-4-5, max_tokens=8000)...`);
+  if (!process.env.ANTHROPIC_API_KEY) {
+    console.error('[report] ABORT: ANTHROPIC_API_KEY is not set!');
+    throw new Error('ANTHROPIC_API_KEY not set');
+  }
 
   const message = await client.messages.create({
     model: 'claude-opus-4-5',
@@ -382,6 +396,7 @@ export async function generateReport(assessmentId: string, product: string): Pro
 
   const reportHtml = message.content[0].type === 'text' ? message.content[0].text : '';
   const generationMs = Date.now() - startTime;
+  console.log(`[report] Anthropic responded | tokens: ${message.usage.input_tokens}in / ${message.usage.output_tokens}out | ${generationMs}ms`);
 
   await prisma.assessment.update({
     where: { id: assessmentId },
@@ -390,6 +405,7 @@ export async function generateReport(assessmentId: string, product: string): Pro
       reportGeneratedAt: new Date(),
     },
   });
+  console.log(`[report] saved to DB ✓`);
 
   await trackEvent(assessmentId, 'report_generated', {
     generationMs,
@@ -399,5 +415,5 @@ export async function generateReport(assessmentId: string, product: string): Pro
     outputTokens: message.usage.output_tokens,
   });
 
-  console.log(`Report generated for ${assessmentId} in ${generationMs}ms (${message.usage.output_tokens} output tokens)`);
+  console.log(`[report] DONE ✓ | ${assessmentId} | ${generationMs}ms | ${message.usage.output_tokens} output tokens`);
 }

@@ -9,6 +9,8 @@ reportRouter.get('/:token', async (req: Request, res: Response) => {
   try {
     const token = req.params.token as string;
 
+    console.log('[report] GET token:', token);
+
     const assessment = await prisma.assessment.findUnique({
       where: { reportToken: token },
       select: {
@@ -23,14 +25,19 @@ reportRouter.get('/:token', async (req: Request, res: Response) => {
     });
 
     if (!assessment) {
+      console.log('[report] NOT FOUND for token:', token);
       return res.status(404).json({ error: 'Report not found' });
     }
 
+    console.log('[report] found | paymentStatus:', assessment.paymentStatus, '| hasContent:', !!assessment.reportContent, '| expiresAt:', assessment.expiresAt);
+
     if (assessment.paymentStatus !== 'PAID') {
+      console.log('[report] 402 — paymentStatus is', assessment.paymentStatus);
       return res.status(402).json({ error: 'Payment required' });
     }
 
-    if (assessment.expiresAt < new Date()) {
+    if (assessment.expiresAt && assessment.expiresAt < new Date()) {
+      console.log('[report] 410 — expired at', assessment.expiresAt);
       return res.status(410).json({ error: 'Report expired' });
     }
 

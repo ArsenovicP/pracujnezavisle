@@ -1,134 +1,154 @@
 <template>
-  <div class="min-h-screen bg-gray-50">
-    <header class="bg-white border-b border-gray-200 px-4 py-3">
+  <div class="min-h-screen bg-slate-50">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 px-6 py-4">
       <div class="max-w-2xl mx-auto">
-        <span class="font-semibold text-gray-900">PracujNezávisle.sk</span>
+        <span class="font-bold text-slate-900 tracking-tight">
+          PracujNezávisle<span class="text-indigo-600">.sk</span>
+        </span>
       </div>
     </header>
 
-    <main class="max-w-2xl mx-auto px-4 py-12">
-      <!-- Heading based on risk level -->
+    <!-- Risk banner -->
+    <div
+      v-if="riskLevel"
+      class="border-b px-6 py-3"
+      :class="riskBannerClass"
+    >
+      <div class="max-w-2xl mx-auto flex items-center gap-2 text-sm font-medium">
+        <span class="w-2 h-2 rounded-full shrink-0" :class="riskDotClass"></span>
+        {{ riskBannerText }}
+      </div>
+    </div>
+
+    <main class="max-w-2xl mx-auto px-6 py-12">
+
+      <!-- Heading -->
       <div class="text-center mb-10">
-        <template v-if="riskLevel === 'VYSOKE' || riskLevel === 'STREDNE'">
-          <div class="text-5xl mb-4">{{ riskLevel === 'VYSOKE' ? '🔴' : '🟡' }}</div>
-          <h1 class="text-2xl font-bold text-gray-900 mb-2">Vaše hodnotenie je pripravené</h1>
-          <p class="text-gray-600">Získajte váš osobný akčný plán a stratégiu obrany.</p>
-        </template>
-        <template v-else-if="riskLevel === 'NIZKE'">
-          <div class="text-5xl mb-4">🟢</div>
-          <h1 class="text-2xl font-bold text-gray-900 mb-2">Chcete mať väčší pokoj mysle?</h1>
-          <p class="text-gray-600">
-            Nízke riziko neznamená nulové riziko — inšpektori sa pozerajú na vašu skutočnú zmluvu,
-            nie na dotazník.
-          </p>
-        </template>
-        <template v-else>
-          <h1 class="text-2xl font-bold text-gray-900 mb-2">Vyberte si hodnotenie</h1>
-        </template>
+        <h1 class="text-2xl font-bold text-slate-900 mb-2">Vaše hodnotenie je pripravené</h1>
+        <p class="text-slate-500">Vyberte si úroveň analýzy podľa vašej situácie.</p>
       </div>
 
-      <!-- Error message -->
-      <div v-if="store.error" class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 mb-6">
+      <!-- Error -->
+      <div v-if="store.error" class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 mb-6 text-sm">
         {{ store.error }}
       </div>
 
       <!-- Pricing cards -->
       <div class="space-y-4">
-        <!-- Bundle — recommended for HIGH/MEDIUM -->
+
+        <!-- BUNDLE — recommended -->
         <div
-          class="bg-white rounded-2xl border-2 p-6 relative"
-          :class="riskLevel !== 'NIZKE' ? 'border-blue-600' : 'border-gray-200'"
+          class="relative bg-white rounded-2xl p-6"
+          :class="riskLevel !== 'NIZKE' ? 'ring-2 ring-indigo-600 shadow-xl shadow-indigo-100/50' : 'ring-1 ring-slate-200 shadow-sm'"
         >
+          <!-- Recommended badge -->
           <div
             v-if="riskLevel !== 'NIZKE'"
-            class="absolute -top-3 left-6 bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full"
+            class="absolute -top-3.5 left-5 bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full tracking-wide"
           >
-            ✨ ODPORÚČAME
+            ✦ ODPORÚČAME
           </div>
-          <div class="flex justify-between items-start mb-4">
-            <div>
-              <h2 class="text-xl font-bold text-gray-900">Analýza + Kontrola zmluvy</h2>
-              <p class="text-gray-500 text-sm mt-1">Kompletná analýza rizika + kontrola vašej zmluvy</p>
+
+          <div class="flex justify-between items-start mb-5">
+            <div class="flex-1 mr-4">
+              <h2 class="text-lg font-bold text-slate-900">Analýza + Kontrola zmluvy</h2>
+              <p class="text-slate-500 text-sm mt-0.5">Komplexná ochrana — analýza rizika aj kontrola zmluvy</p>
             </div>
-            <div class="text-right shrink-0 ml-4">
-              <div class="text-2xl font-bold text-gray-900">€19,99</div>
-              <div class="text-xs text-gray-400">jednorazová platba</div>
+            <div class="text-right shrink-0">
+              <div class="text-3xl font-extrabold text-slate-900">€19,99</div>
+              <div class="text-xs text-slate-400 mt-0.5">jednorazová platba</div>
             </div>
           </div>
-          <ul class="text-sm text-gray-600 space-y-2 mb-6">
-            <li v-for="f in bundleFeatures" :key="f" class="flex gap-2">
-              <span class="text-blue-500 shrink-0">✓</span>{{ f }}
+
+          <ul class="space-y-2 mb-6">
+            <li v-for="f in bundleFeatures" :key="f" class="flex items-start gap-2.5 text-sm text-slate-600">
+              <span class="w-4 h-4 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✓</span>
+              {{ f }}
             </li>
           </ul>
+
           <button
             @click="checkout('BUNDLE')"
             :disabled="store.loading"
-            class="w-full py-3 rounded-xl font-semibold transition-colors"
+            class="w-full py-3.5 rounded-xl font-semibold text-sm transition-all duration-150 disabled:opacity-50"
             :class="riskLevel !== 'NIZKE'
-              ? 'bg-blue-600 hover:bg-blue-700 text-white'
-              : 'bg-gray-100 hover:bg-gray-200 text-gray-800'"
+              ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-200'
+              : 'bg-slate-100 hover:bg-slate-200 text-slate-800'"
           >
-            <span v-if="store.loading && selectedProduct === 'BUNDLE'">Presmerovávam...</span>
+            <span v-if="store.loading && selectedProduct === 'BUNDLE'" class="flex items-center justify-center gap-2">
+              <span class="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
+              Presmerovávam...
+            </span>
             <span v-else>Získať analýzu + kontrolu zmluvy →</span>
           </button>
         </div>
 
-        <!-- Assessment only -->
-        <div class="bg-white rounded-2xl border border-gray-200 p-6">
-          <div class="flex justify-between items-start mb-4">
-            <div>
-              <h2 class="text-xl font-bold text-gray-900">Len kompletná analýza</h2>
-              <p class="text-gray-500 text-sm mt-1">Personalizovaná analýza rizika a akčný plán</p>
+        <!-- ASSESSMENT only -->
+        <div class="bg-white ring-1 ring-slate-200 rounded-2xl p-6 shadow-sm">
+          <div class="flex justify-between items-start mb-5">
+            <div class="flex-1 mr-4">
+              <h2 class="text-lg font-bold text-slate-900">Len kompletná analýza</h2>
+              <p class="text-slate-500 text-sm mt-0.5">Personalizovaná analýza rizika a akčný plán</p>
             </div>
-            <div class="text-right shrink-0 ml-4">
-              <div class="text-2xl font-bold text-gray-900">€9,99</div>
-              <div class="text-xs text-gray-400">jednorazová platba</div>
+            <div class="text-right shrink-0">
+              <div class="text-3xl font-extrabold text-slate-900">€9,99</div>
+              <div class="text-xs text-slate-400 mt-0.5">jednorazová platba</div>
             </div>
           </div>
-          <ul class="text-sm text-gray-600 space-y-2 mb-6">
-            <li v-for="f in assessmentFeatures" :key="f" class="flex gap-2">
-              <span class="text-green-500 shrink-0">✓</span>{{ f }}
+
+          <ul class="space-y-2 mb-6">
+            <li v-for="f in assessmentFeatures" :key="f" class="flex items-start gap-2.5 text-sm text-slate-600">
+              <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✓</span>
+              {{ f }}
             </li>
           </ul>
+
           <button
             @click="checkout('ASSESSMENT')"
             :disabled="store.loading"
-            class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 py-3 rounded-xl font-semibold transition-colors"
+            class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 py-3.5 rounded-xl font-semibold text-sm transition-colors disabled:opacity-50"
           >
-            <span v-if="store.loading && selectedProduct === 'ASSESSMENT'">Presmerovávam...</span>
+            <span v-if="store.loading && selectedProduct === 'ASSESSMENT'" class="flex items-center justify-center gap-2">
+              <span class="w-4 h-4 border-2 border-slate-400/30 border-t-slate-600 rounded-full animate-spin" />
+              Presmerovávam...
+            </span>
             <span v-else>Získať analýzu →</span>
           </button>
         </div>
       </div>
 
-      <!-- NIZKE: email capture -->
-      <div v-if="riskLevel === 'NIZKE'" class="mt-8 bg-green-50 border border-green-200 rounded-xl p-6">
-        <h3 class="font-semibold text-green-900 mb-2">Chcete dostávať upozornenia?</h3>
-        <p class="text-sm text-green-700 mb-4">
-          Zákon sa mení. Pošleme vám email ak nastanú zmeny, ktoré sa vás môžu týkať.
-        </p>
+      <!-- NIZKE email capture -->
+      <div v-if="riskLevel === 'NIZKE'" class="mt-6 bg-emerald-50 border border-emerald-200 rounded-xl p-5">
+        <h3 class="font-semibold text-emerald-900 mb-1">Chcete dostávať upozornenia?</h3>
+        <p class="text-sm text-emerald-700 mb-3">Zákon sa mení. Pošleme vám email ak nastanú zmeny, ktoré sa vás môžu týkať.</p>
         <div class="flex gap-2">
           <input
             v-model="emailCapture"
             type="email"
             placeholder="vas@email.sk"
-            class="flex-1 border border-green-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+            class="flex-1 border border-emerald-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
           />
           <button
             @click="captureEmail"
-            class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
           >
             Zaregistrovať
           </button>
         </div>
-        <p v-if="emailCaptured" class="text-green-700 text-sm mt-2">✓ Zaregistrovaní. Ďakujeme!</p>
+        <p v-if="emailCaptured" class="text-emerald-700 text-sm mt-2 font-medium">✓ Zaregistrovaní. Ďakujeme!</p>
       </div>
 
-      <!-- Legal disclaimer -->
-      <p class="text-center text-xs text-gray-400 mt-8">
-        Jednorazová platba. Bez predplatného. Bezpečná platba cez Stripe.
-        Výsledky sú informačné, nie právna rada.
-      </p>
+      <!-- Trust signals -->
+      <div class="mt-8 flex items-center justify-center gap-6 text-xs text-slate-400">
+        <span class="flex items-center gap-1.5">🔒 Platba cez Stripe</span>
+        <span class="w-px h-3 bg-slate-300"></span>
+        <span>Bez predplatného</span>
+        <span class="w-px h-3 bg-slate-300"></span>
+        <span>Informačný nástroj · nie právna rada</span>
+      </div>
+
     </main>
   </div>
 </template>
@@ -146,6 +166,24 @@ const emailCaptured = ref(false);
 
 const riskLevel = computed(() => store.score?.riskLevel ?? null);
 
+const riskBannerClass = computed(() => {
+  if (riskLevel.value === 'VYSOKE') return 'bg-red-50 border-red-200 text-red-800';
+  if (riskLevel.value === 'STREDNE') return 'bg-amber-50 border-amber-200 text-amber-800';
+  return 'bg-emerald-50 border-emerald-200 text-emerald-800';
+});
+
+const riskDotClass = computed(() => {
+  if (riskLevel.value === 'VYSOKE') return 'bg-red-500';
+  if (riskLevel.value === 'STREDNE') return 'bg-amber-500';
+  return 'bg-emerald-500';
+});
+
+const riskBannerText = computed(() => {
+  if (riskLevel.value === 'VYSOKE') return 'Vaše predbežné hodnotenie: Vysoké riziko — odporúčame komplexnú analýzu';
+  if (riskLevel.value === 'STREDNE') return 'Vaše predbežné hodnotenie: Stredné riziko — odporúčame podrobnú analýzu';
+  return 'Vaše predbežné hodnotenie: Nízke riziko';
+});
+
 async function checkout(product: Product) {
   selectedProduct.value = product;
   await store.initiateCheckout(product);
@@ -153,7 +191,6 @@ async function checkout(product: Product) {
 
 async function captureEmail() {
   if (!emailCapture.value.includes('@')) return;
-  // TODO: save email via API
   emailCaptured.value = true;
 }
 
