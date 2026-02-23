@@ -95,14 +95,13 @@ Use: "analýza", "hodnotenie", "správa", "váš plán", "naša analýza"
 **Body:**
 > To je dobrá správa. Váš pracovný vzťah nevykazuje výrazné znaky závislej práce.
 >
-> Ak chcete písomné potvrdenie a odporúčania ako si tento stav
+> Ak chcete hlbšiu analýzu a konkrétne odporúčania ako si tento stav
 > udržať do budúcna, môžete pokračovať.
 
-**Primary CTA:** `Získať potvrdenie a odporúčania →` — smaller, green, less prominent
+**Primary CTA:** `Chcem hlbšiu analýzu →` — smaller, green, less prominent
 **Secondary link:** `Preskočiť na výber hodnotenia` — plain text link, below the button
 
-Step 3 is still shown for NÍZKE (more context = better report) but framed as optional.
-Pricing screen is still shown — convert them, just with less urgency.
+Step 3 is shown for NÍZKE but framed as optional. Pricing still shown — convert them, just with less urgency.
 
 ### Analytics events
 - `step2_viewed` — with preliminary risk level (NIZKE/STREDNE/VYSOKE)
@@ -167,9 +166,11 @@ Submit button: **"Pokračovať na výber hodnotenia →"**
 - No "skip" or "later" option
 
 ### NÍZKE — softer framing
-- Headline: *"Vaše predbežné hodnotenie je priaznivé. Chcete písomné potvrdenie?"*
-- Both options shown equally, less aggressive
-- Secondary link: *"Nie, ďakujem"* — exits with a gentle re-engagement email offer
+- Headline: *"Chcete mať väčší pokoj mysle? Nechajte nás pozrieť sa hlbšie."*
+- Subtext: *"Nízke riziko neznamená nulové riziko — inšpektori sa pozerajú na reálnu zmluvu a správanie, nie na dotazník."*
+- Recommend **Analýza + Kontrola zmluvy — €19.99** as most useful for NÍZKE (the contract is what they should check)
+- Secondary: Len analýza — €9.99
+- Email capture link: *"Chcem dostať zhrnutie emailom"* — captures email, sends summary, future re-engagement
 
 ---
 
@@ -184,22 +185,38 @@ then produces a thorough personalized risk analysis and action plan.
 No speculative generation. No partial results shown before payment.
 
 ### Report sections
-1. **Celkové hodnotenie** — risk level (Nízke/Stredné/Vysoké) + one-paragraph summary referencing their specific situation
-2. **Analýza rizikových faktorov** — for each factor they triggered:
-   - What it means legally (§ citation)
-   - How their specific situation (from their text) affects the risk level
-   - What inspectors look for in this area
-3. **Čo vo váš prospech** — positive factors they mentioned, why they help
-4. **Červené vlajky** — specific phrases from their own text that are problematic evidence (e.g., "musím byť v kancelárii od 9:00" — this exact sentence in an email would be used against them)
-5. **Konkrétny akčný plán** — steps ranked by impact:
-   - What to change in the work arrangement
-   - What to start documenting
-   - What to stop writing in emails/Slack
-   - What to add or remove from their contract
-6. **Licenčná zmluva** — is IP licensing a viable structure for them? Based on their actual situation.
-7. **Riziko po zmenách** — estimated risk level if they implement all recommendations
-8. **Kedy ísť k právnikovi** — honest: for high-risk cases, say clearly that a lawyer is needed
-9. **Relevantné zákony** — §§ cited, full text of the key paragraphs for reference
+1. **Celkové hodnotenie** — risk level + one-paragraph summary referencing their specific answers
+2. **Analýza rizikových faktorov** — for each triggered factor:
+   - Legal meaning (§ citation from §1 ods. 2 ZP)
+   - How their specific situation affects the risk (references their text)
+   - What inspectors specifically look for in this area
+3. **Čo je vo váš prospech** — positive factors they mentioned, why they help
+4. **Červené vlajky** — specific phrases from their own answers that would be used as evidence against them in an inspection (e.g., if they wrote "chodím od 9 do 17" — flag this exact text)
+5. **Konkrétny akčný plán** — ranked by impact:
+   - Work arrangement changes
+   - What to start documenting immediately
+   - What to stop writing in emails/Slack/Jira
+   - Contract changes to make
+6. **Licenčná zmluva** — is IP licensing suitable for their situation? Based on what they described.
+7. **Riziko po zmenách** — estimated new risk level after implementing recommendations
+8. **Stratégia obrany** *(Defence strategy)* — see below
+9. **Kedy ísť k právnikovi** — honest assessment; for extreme cases, say clearly: "Toto vyžaduje advokáta pred ďalšou faktúrou"
+10. **Relevantné právne citácie** — all cited §§ in one place for reference
+
+### Section 8 — Stratégia obrany (Defence Strategy)
+
+Unique feature. Prepares the user for an actual Inšpektorát práce visit.
+
+**Personalised to their specific risk profile** — not generic advice.
+
+Contents:
+- **Dokumenty, ktoré majte pripravené** — specific checklist based on their answers (e.g., if they said they use own equipment: "Nákupné doklady na laptop z [rok], odpisová karta...")
+- **Typické otázky inšpektora a ako odpovedať** — the standard questions inspectors ask, with safe phrasing tailored to their situation
+- **Čo nehovoriť** — specific phrases to avoid based on their described situation (e.g., if they mentioned "pevné hodiny": advice to reframe this going forward)
+- **Vaše práva počas kontroly** — can have a lawyer present, not obligated to answer immediately, right to read protocols before signing
+- **Čo robiť po kontrole** — appeal process, timelines, when to escalate
+
+> *Táto sekcia je informačná. Pri skutočnej kontrole konzultujte s advokátom.*
 
 ### After report is shown
 Immediately below the report, show the **post-assessment nudge**:
@@ -260,8 +277,9 @@ analysis identifying risky clauses, safe clauses, and missing protections — wi
 5. **Záver a prioritné zmeny** — top 3 actions
 
 ### After contract report
-Show legal disclaimer (F5) again.
-Upsell: Účtomat Platform.
+Show legal disclaimer (F8) again.
+Email capture: *"Chcete byť upozornení ak sa zákon zmení?"* — re-engagement list only.
+No upsell to other products (none exist yet).
 
 ---
 

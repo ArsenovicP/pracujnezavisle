@@ -265,3 +265,50 @@ pracujnezavisle/
 ├── docker-compose.prod.yml
 └── README.md
 ```
+
+---
+
+## Analysis Backend — n8n vs. Custom Agent vs. Direct SDK
+
+### Decision: Direct Anthropic SDK in Express backend ✅
+
+**Option considered: n8n**
+- Visual workflow builder, good for complex multi-step pipelines
+- Requires separate hosting, another infra dependency
+- Version control of prompts is harder (stored in DB, not git)
+- Overkill for a linear workflow: questionnaire → one API call → report
+- Good choice IF: workflow has many branches, many integrations, non-technical team editing prompts
+
+**Option considered: OpenClaw custom agent**
+- OpenClaw is a personal assistant, not a production API backend
+- Not designed for serving anonymous public users at scale
+- Adds coupling between a personal tool and a production product
+
+**Chosen: Direct Anthropic SDK call in Express service**
+
+Reasons:
+1. The workflow is completely linear — no branching, no retries, one API call
+2. Prompts live in version-controlled `.ts` files (git history, PR review)
+3. No extra infrastructure — same server, same pattern as everything else
+4. Cost: €0 extra infrastructure, just Anthropic API usage (~€0.05–0.15/report)
+5. Simplest to debug, test, and scale
+
+```typescript
+// services/report-service.ts
+import Anthropic from '@anthropic-ai/sdk';
+
+const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+
+export async function generateReport(session: AssessmentSession): Promise<string> {
+  const message = await client.messages.create({
+    model: 'claude-opus-4-5',
+    max_tokens: 4096,
+    system: SYSTEM_PROMPT, // Slovak law context + instructions
+    messages: [{ role: 'user', content: buildUserPrompt(session) }]
+  });
+  return message.content[0].text;
+}
+```
+
+**When to revisit n8n:** if you add email automations, law change monitoring,
+multi-step approval workflows, or want non-technical staff to edit prompts.

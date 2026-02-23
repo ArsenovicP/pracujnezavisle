@@ -55,7 +55,7 @@ flowchart TD
     V --> W[Claude reviews contract]
     W --> X[Contract report shown + emailed]
     X --> Y[Legal disclaimer again]
-    Y --> Z[Upsell: Účtomat Platform]
+    Y --> Z[Email capture: Upozorniť na zmeny zákona\nre-engagement only, no upsell]
 ```
 
 ---
