@@ -17,51 +17,103 @@ Simple product. One questionnaire, two paid products.
 
 ---
 
-## F1 — Questionnaire (Free)
+## F1 — Step 1: Quick Choice Questionnaire (Free)
 
 ### Description
-10 questions. Every question has a multiple-choice answer AND an optional free-text context field.
-No login. No payment. No basic vs. premium split — all questions are accessible to everyone.
+10 multiple-choice questions. One per screen. No text fields. Fast (~2 min).
+User just clicks an answer and moves to the next question.
+No login, no payment, no account.
 
-The questionnaire is the **intake form**. The paid product is the **AI analysis** of those answers.
-Don't generate any AI output until after payment — no wasted API credits.
-
-### Question structure
-Each question:
+### Question structure (Step 1)
 ```
 [Question text in Slovak]
 
-○ Option A (maps to LOW risk)
-○ Option B (maps to MEDIUM risk)  
-○ Option C (maps to HIGH risk)
+○ Option A                    ← maps to LOW risk internally
+○ Option B                    ← maps to MEDIUM risk internally
+○ Option C                    ← maps to HIGH risk internally
 
-Opíšte vašu situáciu bližšie (nepovinné):
-┌──────────────────────────────────────────┐
-│                                          │  ← 500 char limit
-└──────────────────────────────────────────┘
-Čím viac detailov, tým presnejšia analýza.
+[Back]          [Ďalej →]     Progress: 3 / 10
 ```
 
-After all 10 questions, one final open field (1,500 chars):
-> *"Je niečo ďalšie o vašom pracovnom vzťahu, čo by sme mali vedieť?"*
-
-### After last question
-Show a summary screen:
-- "10 otázok zodpovedaných" (+ "X s dodatočným kontextom" if they wrote text)
-- CTA to pricing screen — **do not show any risk score or hints about the result**
-- The result is the paid product; don't give it away before payment
-
 ### Session handling
-- Answers stored in `localStorage` so the user can leave and come back
-- Also saved server-side (anonymous UUID) as soon as the first question is answered
-- Server-side session expires in 24 hours if no payment is made, then deleted
+- Each answer saved to `localStorage` immediately
+- Also synced server-side (anonymous UUID, created on Q1 answer)
+- User can go back and change answers
+- If they close and return: answers restored from `localStorage`
 
 ### Analytics events
-Track server-side (not in browser):
-- `questionnaire_started` — when Q1 is first answered
-- `question_answered` — each question (Q number + whether context was added)
-- `questionnaire_completed` — when final submit is clicked
-- `pricing_viewed` — when pricing screen is shown
+- `step1_started` — Q1 first answered
+- `step1_q_answered` — per question (Q number, answer level, no PII)
+- `step1_completed` — Q10 answered
+
+---
+
+## F2 — Step 2: Free Preliminary Evaluation (Free)
+
+### Description
+Immediately after Step 1, show a rule-based evaluation of their multiple-choice answers.
+This is the **hook** — it shows enough to create urgency, then invites them to elaborate.
+
+### What's shown
+- Risk badge: 🔴 VYSOKÉ / 🟡 STREDNÉ / 🟢 NÍZKE RIZIKO
+- List of triggered risk factors (names only, no explanations or advice)
+- For VYSOKÉ: emphasize urgency ("X závažných faktorov")
+- Message: *"Pre presnú AI analýzu vašej konkrétnej situácie potrebujeme vedieť viac. Je to zadarmo."*
+- CTA: **"Pokračovať — opísať moju situáciu →"**
+
+### What's NOT shown here
+- No explanations of what the factors mean
+- No recommendations or advice
+- No "you are safe" conclusion
+- Everything actionable is behind the paywall
+
+### Analytics events
+- `step2_viewed` — with preliminary risk level (NIZKE/STREDNE/VYSOKE)
+
+---
+
+## F3 — Step 3: Detail Form (Free)
+
+### Description
+Single scrollable page. Shows all 10 questions with the user's chosen answer highlighted,
+and a text field under each for them to describe their specific situation.
+
+This is the context-gathering step. The more they write, the better the AI report.
+
+### Page structure
+For each of the 10 questions:
+```
+── Otázka 1: Počet klientov ──────────────────────
+✅ Vaša odpoveď: Iba jedného — výlučne pre neho pracujem
+
+Opíšte svoju situáciu bližšie (nepovinné):
+┌──────────────────────────────────────────────┐
+│                                              │  ← 500 chars
+└──────────────────────────────────────────────┘
+Napr.: Ako dlho? Hľadáte ďalších klientov?
+──────────────────────────────────────────────
+```
+
+After all 10, one final field:
+```
+── Všeobecný kontext ──────────────────────────
+Je niečo ďalšie o vašom pracovnom vzťahu,
+čo by sme mali vedieť?
+┌──────────────────────────────────────────────┐
+│                                              │  ← 1500 chars
+└──────────────────────────────────────────────┘
+```
+
+Submit button: **"Pokračovať na výber hodnotenia →"**
+
+### Notes
+- Text fields are optional — user can skip all and go straight to pricing
+- Encourage completion: "Vyplnili ste X z 10 polí" (live counter)
+- All text saved to server on submit (not as they type — one save on submit)
+
+### Analytics events
+- `step3_started` — page viewed
+- `step3_completed` — submitted (with count of non-empty context fields)
 
 ---
 
@@ -159,21 +211,26 @@ Upsell: Účtomat Platform.
 ## F4 — Analytics
 
 ### What to track
-Every meaningful user action, server-side (no cookies, no browser tracking).
+Every meaningful user action, server-side only (no cookies, no browser JS trackers, GDPR-compliant).
 
 | Event | When | Data stored |
 |-------|------|------------|
-| `session_created` | Q1 first answered | anonymous UUID, timestamp, source (UTM if present) |
-| `question_answered` | Each question | Q number, answer level (LOW/MED/HIGH), has_context (bool) |
-| `questionnaire_completed` | Final submit | total questions, questions with context count |
+| `page_view` | Landing page visit | anonymous UUID, referrer, UTM params if present |
+| `cta_click` | Start button clicked | — |
+| `step1_started` | Q1 answered | anonymous session UUID |
+| `step1_q_answered` | Each question | Q number, answer level (LOW/MED/HIGH) |
+| `step1_completed` | Q10 answered | — |
+| `step2_viewed` | Preliminary result shown | preliminary risk level |
+| `step3_started` | Detail form opened | — |
+| `step3_completed` | Detail form submitted | count of non-empty context fields (0–11) |
 | `pricing_viewed` | Pricing screen shown | — |
-| `checkout_initiated` | Stripe checkout clicked | product (assessment/bundle/contract) |
-| `payment_success` | Stripe webhook confirmed | product, amount |
-| `report_generated` | After Claude responds | product, generation time ms |
-| `report_viewed` | GET /api/report/:token | — |
-| `pdf_downloaded` | PDF download button | — |
-| `contract_upsell_shown` | After assessment report | — |
-| `contract_upsell_clicked` | User clicks add-on | — |
+| `checkout_initiated` | Stripe checkout clicked | product (assessment / bundle / contract) |
+| `payment_success` | Stripe webhook confirmed | product, amount in cents |
+| `report_generated` | Claude response received | generation time ms |
+| `report_viewed` | Report page loaded | — |
+| `pdf_downloaded` | PDF download clicked | — |
+| `upsell_shown` | Contract nudge shown | — |
+| `upsell_clicked` | User clicks add-on | — |
 
 ### Dashboard (simple — v1)
 A single admin page (`/admin` — password protected) showing:

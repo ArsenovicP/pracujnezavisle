@@ -1,16 +1,16 @@
 # Questionnaire Design — PracujNezávisle.sk
 
-## Questionnaire Design
+## Questionnaire Design — 3-Step Flow
 
-Single questionnaire. Free to answer completely. Paid to get results.
+**Step 1 (Free, ~2 min):** 10 multiple-choice questions. Quick. One per screen. No text.
 
-- 10 questions, each with multiple choice + optional free-text context field
-- One final open-ended general context field
-- No login required
-- No payment required to answer
-- AI analysis generated **only after payment** — no wasted API credits
-- After last question: pricing screen (€9.99 assessment or €19.99 bundle)
-- AI reads all answers + all text → thorough personalized report
+**Step 2 (Free, instant):** Rule-based preliminary evaluation shown. Risk badge + factor list. Hook to continue.
+
+**Step 3 (Free, ~5 min):** Same 10 questions shown again with choices highlighted. Text field under each. Final general context field.
+
+**Pricing screen:** After Step 3 submit. AI generated only after payment.
+
+No login. No payment required to go through all 3 steps. Pay only to get the result.
 
 ---
 
