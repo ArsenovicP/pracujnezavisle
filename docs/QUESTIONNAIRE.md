@@ -1,242 +1,347 @@
-# Questionnaire Design — Závislostný Check
+# Questionnaire Design — PracujNezávisle.sk
+
+## Two-Tier Questionnaire Design
+
+### Tier 1: Basic Score (Free)
+- 10 multiple-choice questions
+- No text fields
+- Output: risk badge only (Nízke / Stredné / Vysoké) + list of triggered factors
+- Purpose: create awareness and urgency, drive conversion to paid tier
+
+### Tier 2: AI Deep Assessment (Paid — €14.99)
+- Same 10 questions, but each has an optional free-text context field
+- One final open-ended question for general context
+- AI reads all answers + all text → produces thorough personalized analysis
+- No template-based scoring — the AI makes the risk judgment
+- Purpose: deliver real value; replace a €150 consultation
+
+---
 
 ## Legal Basis
 
-The questionnaire maps directly to the legal definition of **závislá práca** under:
+The questionnaire maps to the legal definition of **závislá práca** under:
 
 - **§1 ods. 2 Zákonníka práce** (Zákon č. 311/2001 Z.z.) — definition of dependent work
-- **2026 amendment** — tightened criteria, introduced "substance over form" principle
+- **2026 amendment** — "substance over form" principle; inspectors look at reality, not contract title
 - **Inšpektorát práce** published audit guidelines (2025/2026)
-- **Atlas Group / SKDP practical interpretation** (widely used by practitioners)
 
-> Závislá práca = práca vykonávaná vo vzťahu nadriadenosti zamestnávateľa a podriadenosti zamestnanca,
+> *"Závislá práca je práca vykonávaná vo vzťahu nadriadenosti zamestnávateľa a podriadenosti zamestnanca,
 > osobne zamestnancom pre zamestnávateľa, podľa pokynov zamestnávateľa, v jeho mene, v pracovnom čase
-> určenom zamestnávateľom.
+> určenom zamestnávateľom."* — §1 ods. 2 Zákonník práce
 
-The 7 classic markers from legal doctrine:
+The 7 classic markers:
 1. Personal performance (osobne)
-2. For and in the name of the employer (v jeho mene, pre zamestnávateľa)
-3. Under the employer's instructions (podľa pokynov)
+2. For / in the name of the employer (v jeho mene)
+3. Following employer's instructions (podľa pokynov)
 4. Subordination relationship (podriadenosť)
 5. Working time set by employer (pracovný čas)
 6. At employer's workplace (na pracovisku)
-7. Using employer's means/equipment (prostriedkami zamestnávateľa)
+7. Using employer's means / equipment (prostriedkami zamestnávateľa)
 
 ---
 
-## Question Design
+## Question Format
 
-Each question maps to one or more legal markers. The answers are scored LOW (0) / MEDIUM (1) / HIGH (3).
+Each question has the same structure in both tiers:
 
----
+```
+Question text (Slovak, plain language)
 
-### Q1: Počet klientov
-**Slovak:** Koľko aktívnych klientov/odberateľov momentálne máte?
+○ Option A (LOW risk)
+○ Option B (MEDIUM risk)
+○ Option C (HIGH risk)
 
-| Option | Score | Legal mapping |
-|--------|-------|--------------|
-| Iba jedného — výlučne pre neho pracujem | HIGH (3) | Marker 2: works exclusively for one party |
-| Dvoch alebo troch | MEDIUM (1) | Partial exclusivity |
-| Viac ako troch, alebo mám aj iné príjmy | LOW (0) | Independence demonstrated |
+[PAID TIER ONLY]
+Opíšte svoju situáciu bližšie (nepovinné):
+┌─────────────────────────────────────────────┐
+│                                             │
+│                                 0 / 500     │
+└─────────────────────────────────────────────┘
 
-**Why it matters:** Exclusive single-client relationships are the #1 indicator auditors look for.
-Inspectors often start by asking "Who else do you invoice?"
-
----
-
-### Q2: Určovanie pracovného času
-**Slovak:** Kto určuje váš pracovný čas a rozvrh?
-
-| Option | Score | Legal mapping |
-|--------|-------|--------------|
-| Klient mi určuje presné hodiny (napr. 9:00–17:00) | HIGH (3) | Marker 5: working time set by employer |
-| Máme dohodnuté dni/hodiny, ale s určitou flexibilitou | MEDIUM (1) | Partial |
-| Sám si určujem kedy pracujem, záleží len na výsledku | LOW (0) | True independence |
-
-**Why it matters:** Fixed working hours is one of the most scrutinized factors. "Musíte byť tu od 9 do 5"
-is almost always evidence of employment.
+Tip: Čím viac detailov uvediete, tým presnejšia bude analýza.
+Môžete napísať napr. ako dlho trvá tento vzťah, čo hovorí zmluva,
+alebo prečo ste si vybrali túto odpoveď.
+```
 
 ---
 
-### Q3: Miesto výkonu práce
-**Slovak:** Kde vykonávate väčšinu práce?
-
-| Option | Score | Legal mapping |
-|--------|-------|--------------|
-| Takmer výlučne v kancelárii alebo priestoroch klienta | HIGH (3) | Marker 6: at employer's workplace |
-| Kombinujem — čiastočne u klienta, čiastočne z domu | MEDIUM (1) | Partial |
-| Výlučne z vlastnej kancelárie, domu alebo coworkingu | LOW (0) | Own workplace = independence |
+## The 10 Questions
 
 ---
 
-### Q4: Zariadenia a nástroje
-**Slovak:** Čie zariadenia a pracovné nástroje používate?
+### Otázka 1 — Počet klientov
 
-| Option | Score | Legal mapping |
-|--------|-------|--------------|
-| Výlučne zariadenia a nástroje klienta (laptop, telefón, software licencie...) | HIGH (3) | Marker 7: employer's means |
-| Kombinácia — niečo moje, niečo klientovo | MEDIUM (1) | Partial |
-| Výlučne vlastné zariadenia, vlastné licencie, vlastné náklady | LOW (0) | Own equipment = true contractor |
+**Hlavná otázka:**
+Koľko aktívnych klientov alebo odberateľov momentálne máte?
 
-**Note:** Software licenses in the client's name (e.g., corporate Jira, company GitHub) alone don't
-automatically trigger this — but combined with other HIGH flags it's significant.
+| Možnosť | Riziko |
+|---------|--------|
+| Viac ako troch, alebo mám aj iné príjmy popri podnikaní | LOW |
+| Dvoch alebo troch | MEDIUM |
+| Iba jedného — pracujem výlučne pre neho | HIGH |
 
----
+**Context field prompt:**
+*"Napr.: Ako dlho pracujete pre tohto klienta? Hľadáte aktívne ďalších? Máte vedľajšie príjmy?"*
 
-### Q5: Riadenie spôsobu práce
-**Slovak:** Kto riadi spôsob (postup) vykonávania vašej práce?
-
-| Option | Score | Legal mapping |
-|--------|-------|--------------|
-| Klient mi určuje presný postup, schvaľuje každý krok | HIGH (3) | Marker 3+4: instructions + subordination |
-| Klient určuje rámec a cieľ, ja rozhodujem o postupe | MEDIUM (1) | Partial autonomy |
-| Klient definuje iba výsledok. Ako ho dosiahnem je na mne. | LOW (0) | True contractor delivers result, not time |
-
-**Why it matters:** The legal distinction is: contractor delivers a *result* (dielo), employee delivers
-*time and effort under supervision*. "Tell me what to build" ≠ "Tell me how to build it step by step."
+**Legal mapping:** §1 ods. 2 — exclusivity is the strongest single indicator.
+Inspectors start every audit with: "Komu ste fakturovali za posledných 12 mesiacov?"
 
 ---
 
-### Q6: Organizačná štruktúra
-**Slovak:** Ste formálne alebo neformálne súčasťou organizačnej štruktúry klienta?
+### Otázka 2 — Pracovný čas
 
-| Option | Score | Legal mapping |
-|--------|-------|--------------|
-| Áno — som v org. schéme, používam firemný email s pracovnou pozíciou, som v direktóri | HIGH (3) | Marker 4: subordination, integration |
-| Čiastočne — mám prístup k systémom ale nie som formálne zamestnanec | MEDIUM (1) | Partial |
-| Nie — som externý dodávateľ bez integrácie do org. štruktúry | LOW (0) | Clear contractor status |
+**Hlavná otázka:**
+Kto určuje váš pracovný čas a rozvrh?
 
-**Practical note:** Having `jan.novak@firmaklienta.sk` email with "Senior Developer" in the email
-signature is a major red flag during audits.
+| Možnosť | Riziko |
+|---------|--------|
+| Sám si určujem kedy pracujem — záleží len na výsledku, nie na čase | LOW |
+| Máme dohodnuté dni alebo rámcové hodiny, ale s určitou flexibilitou | MEDIUM |
+| Klient mi určuje presné pracovné hodiny (napr. 9:00–17:00) | HIGH |
 
----
+**Context field prompt:**
+*"Napr.: Je to napísané v zmluve? Čo sa stane, ak príde neskoro alebo nebude dostupný? Je to skutočne flexibilné alebo len teoreticky?"*
 
-### Q7: Možnosť odmietnuť prácu
-**Slovak:** Môžete bez sankcií odmietnuť konkrétne zadanie alebo úlohu?
-
-| Option | Score | Legal mapping |
-|--------|-------|--------------|
-| Nie — musím vykonať každú úlohu, ktorú mi zadajú | HIGH (3) | Marker 3+4: instructions + subordination |
-| Teoreticky áno, ale prakticky by to poškodilo vzťah | MEDIUM (1) | De facto cannot refuse |
-| Áno — odmietnutie konkrétnej úlohy je bežná a akceptovaná vec | LOW (0) | True independence |
-
-**Why it matters:** An employee cannot refuse work orders (within reason). A contractor can say
-"that's not in our contract scope." The practical reality matters more than what the contract says.
+**Legal mapping:** Working time set by employer (marker 5). Fixed hours are almost conclusive evidence.
 
 ---
 
-### Q8: Spôsob platby
-**Slovak:** Ako je štruktúrovaná vaša odmena?
+### Otázka 3 — Miesto práce
 
-| Option | Score | Legal mapping |
-|--------|-------|--------------|
-| Pevná mesačná suma, rovnaká každý mesiac, bez ohľadu na objem práce | HIGH (3) | Salary-like = employment indicator |
-| Mesačná fakturácia, ale výška závisí od skutočne vykonanej práce | MEDIUM (1) | Partial |
-| Projektovo, po odovzdaní diela alebo nepravidelne | LOW (0) | True contractor payment structure |
+**Hlavná otázka:**
+Kde vykonávate väčšinu svojej práce?
 
-**Note:** Invoicing every month for the same amount is functionally identical to a salary.
-Inspectors use bank statements as evidence.
+| Možnosť | Riziko |
+|---------|--------|
+| Výlučne z vlastnej kancelárie, domu alebo coworkingu, ktorý si platím sám | LOW |
+| Kombinácia — čiastočne u klienta, čiastočne z vlastných priestorov | MEDIUM |
+| Takmer výlučne v kancelárii alebo priestoroch klienta | HIGH |
 
----
+**Context field prompt:**
+*"Napr.: Máte vlastný pracovný stôl u klienta? Kto platí za coworking alebo kanceláriu? Požaduje klient vašu fyzickú prítomnosť?"*
 
-### Q9: Trvanie a exkluzivita vzťahu
-**Slovak:** Ako dlho pracujete pre tohto klienta a je to exkluzívne?
-
-| Option | Score | Legal mapping |
-|--------|-------|--------------|
-| Viac ako 2 roky, prakticky výlučne pre neho | HIGH (3) | Long-term exclusivity = key indicator |
-| 1–2 roky, prevažne jeden klient | MEDIUM (1) | Growing risk with time |
-| Menej ako rok alebo mám viacero aktívnych klientov | LOW (0) | Time + diversity = lower risk |
-
-**Why it matters:** Duration + exclusivity together are the strongest combined signal. A 3-year
-exclusive relationship that looks like a job IS a job in the eyes of inspectors.
+**Legal mapping:** Employer's workplace (marker 6). Own workspace = own business.
 
 ---
 
-### Q10: Vlastné podnikateľské riziká a náklady
-**Slovak:** Nesie vaše podnikanie vlastné podnikateľské riziká a náklady?
+### Otázka 4 — Zariadenia a nástroje
 
-| Option | Score | Legal mapping |
-|--------|-------|--------------|
-| Nie — nemám žiadne vlastné náklady ani obchodné riziko | HIGH (3) | Marker 2: business on behalf of employer |
-| Minimálne — nejaké náklady mám, ale je to zanedbateľné | MEDIUM (1) | Partial |
-| Áno — vlastné vybavenie, poistenie, kancelária, riziko nezaplatenej faktúry | LOW (0) | True entrepreneur bears risk |
+**Hlavná otázka:**
+Čie zariadenia a pracovné nástroje používate na výkon práce?
 
-**Why it matters:** A true contractor invests capital and risks not getting paid. An employee doesn't.
-This is the "entrepreneurial risk" test.
+| Možnosť | Riziko |
+|---------|--------|
+| Výlučne vlastné zariadenia, vlastné softvérové licencie, vlastné náklady | LOW |
+| Kombinácia — niečo moje, niečo od klienta | MEDIUM |
+| Výlučne zariadenia a nástroje klienta (laptop, telefón, licencie...) | HIGH |
+
+**Context field prompt:**
+*"Napr.: Máte firemný laptop od klienta? Kto platí za softvérové licencie (Jira, GitHub, IDE)? Máte vlastné pracovné náklady, ktoré si odpisujete?"*
+
+**Legal mapping:** Employer's means (marker 7). Own tools = entrepreneur's capital investment.
+
+**AI note:** Software licenses in the client's name (corporate GitHub, Jira) alone are not decisive,
+but in combination with other HIGH flags they strengthen the case for employment.
 
 ---
 
-## Scoring Algorithm
+### Otázka 5 — Riadenie postupu práce
+
+**Hlavná otázka:**
+Kto riadi spôsob a postup vykonávania vašej práce (nie len výsledok)?
+
+| Možnosť | Riziko |
+|---------|--------|
+| Klient definuje iba výsledok. Ako ho dosiahnem, metódy a postup — to je na mne. | LOW |
+| Klient určuje rámec a štandardy, ja rozhodujem o konkrétnom postupe | MEDIUM |
+| Klient mi určuje presný postup krok za krokom a schvaľuje každú fázu | HIGH |
+
+**Context field prompt:**
+*"Napr.: Musíte chodiť na denné stand-upy? Kto rozhoduje o technických riešeniach? Máte slobodu zvoliť si vlastné metódy? Kto schvaľuje váš postup?"*
+
+**Legal mapping:** Following employer's instructions (marker 3) + subordination (marker 4).
+Key legal distinction: contractor delivers a *result* (dielo), employee delivers *time under supervision*.
+
+---
+
+### Otázka 6 — Organizačná integrácia
+
+**Hlavná otázka:**
+Ste formálne alebo neformálne súčasťou organizačnej štruktúry klienta?
+
+| Možnosť | Riziko |
+|---------|--------|
+| Nie — som externý dodávateľ bez akejkoľvek integrácie do ich organizácie | LOW |
+| Čiastočne — mám prístup k ich systémom, ale nie som formálne zamestnanec | MEDIUM |
+| Áno — som v org. schéme, mám firemný email s pracovnou pozíciou, som v internom direktóri | HIGH |
+
+**Context field prompt:**
+*"Napr.: Máte email @firmaklienta.sk? Ste uvedený v ich org. schéme alebo Slacku s pracovnou pozíciou? Navštevujú vás inšpektori práce ako zamestnanca?"*
+
+**Legal mapping:** Subordination (marker 4). Org chart presence = integration = employment indicator.
+
+**Red flag example:** `jan.novak@klient.sk` with title "Senior Developer" in email signature
+is documentary evidence inspectors explicitly look for.
+
+---
+
+### Otázka 7 — Možnosť odmietnuť prácu
+
+**Hlavná otázka:**
+Môžete bez sankcií alebo bez poškodenia vzťahu odmietnuť konkrétne zadanie alebo úlohu?
+
+| Možnosť | Riziko |
+|---------|--------|
+| Áno — odmietnutie konkrétnej úlohy je bežná a akceptovaná vec, stalo sa to | LOW |
+| Teoreticky áno, ale prakticky by to závažne poškodilo vzťah s klientom | MEDIUM |
+| Nie — musím vykonať každú úlohu, ktorú mi zadajú, inak by to malo následky | HIGH |
+
+**Context field prompt:**
+*"Napr.: Čo hovorí zmluva o odmietnuť zadania? Malo sa niekedy stať, že ste odmietli a čo sa stalo? Existujú zmluvné penále za odmietnutie?"*
+
+**Legal mapping:** Subordination (marker 4). Inability to refuse = employee, not contractor.
+
+---
+
+### Otázka 8 — Štruktúra odmeny
+
+**Hlavná otázka:**
+Ako je štruktúrovaná vaša odmena od tohto klienta?
+
+| Možnosť | Riziko |
+|---------|--------|
+| Projektovo alebo po odovzdaní diela — výška závisí od toho, čo som reálne dodal | LOW |
+| Mesačná fakturácia, ale výška závisí od skutočne odpracovaného času alebo dodaného obsahu | MEDIUM |
+| Pevná mesačná suma, rovnaká každý mesiac, bez ohľadu na objem dodanej práce | HIGH |
+
+**Context field prompt:**
+*"Napr.: Fakturujete rovnakú sumu každý mesiac? Ako dlho? Závisí výška faktúry od toho, čo reálne dodate? Máte hodinové sadzby alebo projektovú cenu?"*
+
+**Legal mapping:** Salary-like payment = employment indicator. Inspectors compare bank statements
+to salary patterns (same amount, same day each month).
+
+---
+
+### Otázka 9 — Trvanie a exkluzivita vzťahu
+
+**Hlavná otázka:**
+Ako dlho spolupracujete s týmto klientom a je to exkluzívne?
+
+| Možnosť | Riziko |
+|---------|--------|
+| Menej ako rok, alebo paralelne pracujem pre viacero klientov | LOW |
+| 1 až 2 roky, prevažne jeden klient | MEDIUM |
+| Viac ako 2 roky a prakticky výlučne pre tohto klienta | HIGH |
+
+**Context field prompt:**
+*"Napr.: Kedy ste začali spolupracovať? Mali ste v tomto období aj iných klientov? Čo bráni tomu, aby ste mali ďalších klientov (zmluvne alebo prakticky)?"*
+
+**Legal mapping:** Duration + exclusivity together are the strongest combined signal.
+A 3+ year exclusive relationship is the highest-priority audit target.
+
+---
+
+### Otázka 10 — Podnikateľské riziko a náklady
+
+**Hlavná otázka:**
+Nesie vaše podnikanie vlastné podnikateľské riziká a náklady?
+
+| Možnosť | Riziko |
+|---------|--------|
+| Áno — mám vlastné vybavenie, vlastné poistenie, kanceláriu alebo coworking a znášam riziko nezaplatenej faktúry | LOW |
+| Minimálne — nejaké náklady mám, ale je to zanedbateľné | MEDIUM |
+| Nie — nemám žiadne vlastné podnikateľské náklady ani obchodné riziko | HIGH |
+
+**Context field prompt:**
+*"Napr.: Čo si odpisujete ako firemné náklady? Máte vlastné poistenie (zodpovednosť, cyber)? Stalo sa vám, že klient nezaplatil? Aké máte ročné firemné náklady?"*
+
+**Legal mapping:** Entrepreneurial risk (marker 2). True contractors invest capital and risk non-payment.
+Employees don't. Absence of any business costs is a major red flag.
+
+---
+
+## Final Context Question (Paid Tier Only)
+
+After all 10 questions, one final open field:
+
+**Slovak:**
+*"Všeobecný kontext vašej situácie (nepovinné, ale odporúčané):"*
+
+*"Máte možnosť opísať akékoľvek ďalšie okolnosti vášho pracovného vzťahu, ktoré by nám pomohli lepšie pochopiť vašu situáciu. Napr.: typ zmluvy, história vzťahu, čo vám hovoril váš účtovník, prečo uvažujete nad rizikami, špecifické obavy..."*
+
+Character limit: 1,500 znakov.
+
+---
+
+## Basic Scoring Algorithm (Free Tier Only)
+
+The free tier uses simple rule-based scoring. The AI doesn't see the answers.
 
 ```typescript
-type Answer = 'HIGH' | 'MEDIUM' | 'LOW';
+type AnswerLevel = 'LOW' | 'MEDIUM' | 'HIGH';
 
-const weights = {
+const weights: Record<AnswerLevel, number> = {
   HIGH: 3,
   MEDIUM: 1,
   LOW: 0
 };
 
-function calculateScore(answers: Answer[]): {
+function calculateBasicScore(answers: AnswerLevel[]): {
   score: number;
   riskLevel: 'NIZKE' | 'STREDNE' | 'VYSOKE';
   highCount: number;
+  triggeredFactors: number[];
 } {
   const highCount = answers.filter(a => a === 'HIGH').length;
   const score = answers.reduce((sum, a) => sum + weights[a], 0);
+  const triggeredFactors = answers
+    .map((a, i) => ({ q: i + 1, level: a }))
+    .filter(({ level }) => level !== 'LOW')
+    .map(({ q }) => q);
 
-  let riskLevel: 'NIZKE' | 'STREDNE' | 'VYSOKE';
+  // Immediate VYSOKE if 3+ HIGH flags (combination rule — mirrors legal doctrine)
+  const riskLevel =
+    highCount >= 3 || score >= 8 ? 'VYSOKE' :
+    score >= 4 ? 'STREDNE' : 'NIZKE';
 
-  // Immediate VYSOKE if 3+ HIGH flags (combination rule)
-  if (highCount >= 3) {
-    riskLevel = 'VYSOKE';
-  } else if (score >= 8) {
-    riskLevel = 'VYSOKE';
-  } else if (score >= 4) {
-    riskLevel = 'STREDNE';
-  } else {
-    riskLevel = 'NIZKE';
-  }
-
-  return { score, riskLevel, highCount };
+  return { score, riskLevel, highCount, triggeredFactors };
 }
 ```
 
 ---
 
-## Risk Level Descriptions
+## AI Assessment — What Claude Receives (Paid Tier)
 
-### 🟢 NÍZKE RIZIKO (0–3 points)
-**Slovak copy:**
-"Váš freelance vzťah vykazuje znaky skutočnej podnikateľskej samostatnosti. Na základe vašich odpovedí
-neidentifikujeme výrazné riziko reklasifikácie na závislú prácu. Odporúčame naďalej udržiavať tieto
-charakteristiky a dokumentovať svoju nezávislosť."
+```typescript
+interface AssessmentPayload {
+  answers: Array<{
+    questionNumber: number;
+    questionText: string;     // full Slovak question text
+    selectedOption: 'LOW' | 'MEDIUM' | 'HIGH';
+    selectedOptionText: string; // exact Slovak text of the chosen option
+    userContext: string;        // free-text, may be empty
+  }>;
+  generalContext: string;       // final open-ended field
+  additionalInfo: {
+    contractType: 'zmluva_o_dielo' | 'licencna_zmluva' | 'ina' | 'neviem';
+    legalStructure: 'zivnostnik' | 'sro' | 'nezregistrovany';
+    sector: 'it_software' | 'dizajn' | 'marketing' | 'ine';
+  };
+}
+```
 
-Free report includes: all 10 factor assessments + what you're doing right + what to watch.
-
-### 🟡 STREDNÉ RIZIKO (4–7 points)
-**Slovak copy:**
-"Váš pracovný vzťah vykazuje niektoré znaky závislej práce. Štát cielene kontroluje práve takéto
-prípady. Existuje reálne riziko, že pri kontrole inšpektorátu práce bude váš vzťah prehodnotený.
-Odporúčame prijať konkrétne kroky na zníženie rizika."
-
-Paywall: "Zistite presne, čo musíte zmeniť — €9.99"
-
-### 🔴 VYSOKÉ RIZIKO (8+ points alebo 3× HIGH)
-**Slovak copy:**
-"Váš pracovný vzťah vykazuje viacero závažných znakov závislej práce. Pri kontrole inšpektorátu práce
-hrozí reklasifikácia, doplatky odvodov a pokuty. Odporúčame okamžite prijať opatrenia."
-
-Paywall: "Získajte váš osobný akčný plán teraz — €9.99" (stronger urgency)
+The AI system prompt includes:
+- Full text of relevant §§ (§1 Zákonník práce, §6 ZDP for licenčná zmluva)
+- 2026 inspection criteria and common audit patterns
+- Instructions to reference the user's own words where relevant
+- Instructions to flag specific phrases/sentences in user text that would be problematic evidence
+- Output format (9 sections as defined in F2)
 
 ---
 
-## Additional Context Questions (shown after main questionnaire)
+## Pre-fill from Basic Score
 
-These are collected to improve the AI-generated report quality. Not scored.
+When the user clicks "Get AI Assessment" from the free results page, their multiple-choice
+answers are pre-filled into the paid questionnaire. They only need to add context text.
 
-1. **Typ zmluvy:** Zmluva o dielo / Licenčná zmluva / Iná / Neviem
-2. **Právna forma:** Živnostník (SZČO) / s.r.o. / Nie som registrovaný
-3. **Máte svoju zmluvu k dispozícii?** Áno / Nie (→ upsell for contract review)
-4. **Sektor:** IT/softvér / Dizajn / Marketing / Iné (helps personalize advice)
+This makes the conversion frictionless: they've already done the hard part.

@@ -10,33 +10,33 @@ All diagrams use [Mermaid](https://mermaid.js.org/) syntax (renders natively in 
 flowchart TD
     A([Visitor lands on pracujnezavisle.sk]) --> B[Landing page\nExplains švarcsystém risk]
     B --> C[CTA: Zisti svoje riziko zadarmo]
-    C --> D[Questionnaire — 10 questions\nno login required]
-    D --> E{Calculate\nrisk score}
+    C --> D[Basic questionnaire\n10 multiple-choice, no text fields\nno login required]
+    D --> E{Rule-based\nscoring}
 
-    E -->|0–2 factors\nNízke riziko| F[Free full report\nYou are safe — here is why]
-    E -->|3–5 factors\nStredné riziko| G[Partial report\nRisk factors shown]
-    E -->|6+ or 3×HIGH\nVysoké riziko| H[Partial report\nRisk factors shown]
+    E -->|Nízke riziko| F[Free: basic summary\nYou are safe — here is why\n+ which factors you passed]
+    E -->|Stredné riziko| G[Free: risk badge + triggered factors\nNo detail, no advice]
+    E -->|Vysoké riziko| H[Free: risk badge + triggered factors\nNo detail, no advice]
 
-    F --> I[Email capture\nOptional newsletter signup]
-    F --> J[Upsell: Review your zmluva anyway?]
+    F --> I[Upsell: Get AI Deep Assessment anyway\nor Contract Review]
+    G --> J[Paywall:\nGet your AI Deep Assessment — €14.99\nor Bundle with contract review — €24.99]
+    H --> J
 
-    G --> K[Paywall\nGet your full action plan — €9.99]
-    H --> K
+    J --> K[Stripe Checkout]
+    K -->|Success| L[Enhanced questionnaire unlocked\nSame 10 questions PRE-FILLED\n+ text context field on each\n+ final general context field]
+    K -->|Failed| M[Retry]
 
-    K --> L[Stripe Checkout\none-time payment]
-    L -->|Payment success| M[AI generates\npersonalized action plan]
-    L -->|Payment failed| N[Retry / back to paywall]
+    L --> N[User adds context text\nsubmits enhanced form]
+    N --> O[Claude AI analysis\nreads all answers + all text\n~20-30 seconds]
+    O --> P[Full personalized report\nshown on screen + emailed]
 
-    M --> O[Report shown on screen\n+ sent to email]
-    O --> P[CTA: Add contract review\n€14.99 or bundle €19.99]
+    P --> Q[CTA: Add contract review — €14.99]
+    Q -->|User accepts| R[Upload zmluva PDF/DOCX]
+    R --> S[Stripe €14.99]
+    S -->|Success| T[Claude reviews contract\nmarked-up report + rewording]
+    T --> U[Contract report shown + emailed]
 
-    P -->|User accepts| Q[Upload zmluva PDF/DOCX]
-    Q --> R[Stripe Checkout\none-time payment]
-    R -->|Success| S[AI reviews contract\ngenerates marked-up report]
-    S --> T[Contract review report\nshown + emailed]
-
-    T --> U[Upsell: Účtomat Platform\ninvoicing + tax tools]
-    O --> U
+    U --> V[Upsell: Účtomat Platform]
+    P --> V
 ```
 
 ---
