@@ -26,3 +26,5 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+presentation/slidev/pnpm-lock.yaml
+presentation/slidev/package-lock.json
